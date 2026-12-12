@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f4c2a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%230f4c2a%27/%3E%3Ctext y=%27.72em%27 x=%2712%27 font-size=%2772%27%3E🌾%3C/text%3E%3C/svg%3E">
 <title>মাঠের হাট</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -96,6 +98,7 @@ body.anon #nav,body.anon .hb{display:none}
 .gbtn{display:block;margin-top:12px;background:#fff;color:#0f4c2a;text-align:center;font-weight:700;padding:11px 18px;border-radius:14px;text-decoration:none}
 body.guest #bell{display:none}
 #pf.gl{text-decoration:none;width:auto;padding:0 16px;border-radius:21px;font-weight:700;font-size:15px;background:linear-gradient(135deg,#d99a00,#f3c13a);color:#1d1400;border:0}
+#offb{display:none;position:sticky;top:62px;z-index:4;background:#37474f;color:#fff;text-align:center;padding:7px 12px;font-size:14px}#offb.on{display:block}
 </style>
 </head>
 <body>
@@ -105,9 +108,54 @@ body.guest #bell{display:none}
 <nav id="nav"><a href="#home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>হোম</a><a href="#market"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>বাজার</a><a href="#post" class="fab" aria-label="পণ্য পোস্ট করুন"><i><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i></a><a href="#chat"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>বার্তা</a><a href="#guide"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>গাইড</a></nav>
 <div id="pop" role="alert"></div><div class="md" id="md"></div><div id="toast"></div>
 <script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updatePassword, reauthenticateWithCredential, EmailAuthProvider, verifyBeforeUpdateEmail } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, updateDoc, collection, query, where, getDocs, onSnapshot, orderBy, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+/* ---------- Firebase লোড: না পেলে (অফলাইন) অ্যাপ ডিভাইসের তথ্য নিয়েই চলবে ---------- */
+const FBV = 'https://www.gstatic.com/firebasejs/10.14.1/';
+let initializeApp, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updatePassword, reauthenticateWithCredential, EmailAuthProvider, verifyBeforeUpdateEmail;
+let initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getFirestore, _doc, _getDoc, _setDoc, _addDoc, _deleteDoc, _updateDoc, _collection, _query, _where, _getDocs, _onSnapshot, _orderBy, _limit, _serverTimestamp;
+let FBOK = true;
+try {
+  ({ initializeApp } = await import(FBV + 'firebase-app.js'));
+  ({ getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updatePassword, reauthenticateWithCredential, EmailAuthProvider, verifyBeforeUpdateEmail } = await import(FBV + 'firebase-auth.js'));
+  ({ initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getFirestore, doc: _doc, getDoc: _getDoc, setDoc: _setDoc, addDoc: _addDoc, deleteDoc: _deleteDoc, updateDoc: _updateDoc, collection: _collection, query: _query, where: _where, getDocs: _getDocs, onSnapshot: _onSnapshot, orderBy: _orderBy, limit: _limit, serverTimestamp: _serverTimestamp } = await import(FBV + 'firebase-firestore.js'));
+} catch (e) { FBOK = false; console.warn('Firebase লোড হয়নি, অফলাইন মোডে চলছে', e); }
+if (!FBOK) {
+  const no = async () => { throw Object.assign(new Error('offline'), { code: 'unavailable' }); };
+  initializeApp = () => ({}); getAuth = () => ({}); onAuthStateChanged = (a, cb) => { setTimeout(() => cb(null), 0); return () => { }; };
+  signInWithEmailAndPassword = createUserWithEmailAndPassword = sendPasswordResetEmail = updatePassword = reauthenticateWithCredential = verifyBeforeUpdateEmail = no; signOut = async () => { }; EmailAuthProvider = { credential: () => ({}) };
+  getFirestore = initializeFirestore = () => ({}); persistentLocalCache = persistentMultipleTabManager = () => ({});
+  _doc = (...a) => ({ p: a.slice(1).join('/') }); _collection = (...a) => ({ c: a.slice(1).join('/') }); _query = c => c; _where = _orderBy = _limit = () => 0; _serverTimestamp = () => ({ _methodName: 'serverTimestamp' });
+  _getDoc = _getDocs = _setDoc = _addDoc = _deleteDoc = _updateDoc = no; _onSnapshot = () => () => { };
+}
+
+/* ---------- অ্যাকাউন্ট ছাড়া ব্যবহারকারীর তথ্য ডিভাইসেই থাকে (ফসলের হিসাব, খাতা, আমার ফসল) ---------- */
+const LSK = 'mh_local';
+const lsAll = () => { try { return JSON.parse(localStorage.getItem(LSK) || '{}'); } catch { return {}; } };
+const lsSave = o => { try { localStorage.setItem(LSK, JSON.stringify(o)); } catch { toast('ডিভাইসে জায়গা নেই'); } };
+const lsIsL = x => !!(x && x.L);
+const lsClean = d => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, (v && typeof v === 'object' && v._methodName === 'serverTimestamp') ? { seconds: Math.floor(Date.now() / 1000) } : v]));
+const lsId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const lsDoc = (c, id, d) => ({ id, data: () => ({ ...d }), ref: { L: 1, p: c + '/' + id, c, id }, exists: () => true });
+const collection = (d, ...p) => (p[0] === 'users' && p[1] === 'local') ? { L: 1, c: p.join('/') } : _collection(d, ...p);
+const doc = (a, ...p) => lsIsL(a) ? { L: 1, p: a.c + '/' + p[0], c: a.c, id: p[0] } : (p[0] === 'users' && p[1] === 'local') ? { L: 1, p: p.join('/'), c: p.slice(0, -1).join('/'), id: p[p.length - 1] } : _doc(a, ...p);
+const where = (...a) => ({ w: a, r: _where(...a) });
+const orderBy = (...a) => ({ o: a, r: _orderBy(...a) });
+const limit = n => ({ n, r: _limit(n) });
+const query = (c, ...cs) => lsIsL(c) ? { ...c, cs } : _query(c, ...cs.map(x => x.r));
+const serverTimestamp = () => _serverTimestamp();
+const getDocs = async q => {
+  if (!lsIsL(q)) return _getDocs(q);
+  let rows = Object.entries(lsAll()[q.c] || {}).map(([id, d]) => lsDoc(q.c, id, d)); const ob = (q.cs || []).find(x => x.o), lm = (q.cs || []).find(x => x.n);
+  const val = v => v && v.seconds ? v.seconds : v;
+  if (ob) rows.sort((a, b) => { const x = val(a.data()[ob.o[0]]), y = val(b.data()[ob.o[0]]); return (x > y ? 1 : x < y ? -1 : 0) * (ob.o[1] === 'desc' ? -1 : 1); });
+  if (lm) rows = rows.slice(0, lm.n);
+  return { docs: rows, size: rows.length, empty: !rows.length };
+};
+const getDoc = async r => { if (!lsIsL(r)) return _getDoc(r); const d = (lsAll()[r.c] || {})[r.id]; return { id: r.id, exists: () => !!d, data: () => d ? { ...d } : undefined, ref: r }; };
+const setDoc = async (r, d, o) => { if (!lsIsL(r)) return _setDoc(r, d, o); const a = lsAll(); a[r.c] = a[r.c] || {}; a[r.c][r.id] = o && o.merge ? { ...(a[r.c][r.id] || {}), ...lsClean(d) } : lsClean(d); lsSave(a); };
+const addDoc = async (c, d) => { if (!lsIsL(c)) return _addDoc(c, d); const id = lsId(), a = lsAll(); a[c.c] = a[c.c] || {}; a[c.c][id] = lsClean(d); lsSave(a); return { id }; };
+const updateDoc = async (r, d) => { if (!lsIsL(r)) return _updateDoc(r, d); const a = lsAll(); if (a[r.c] && a[r.c][r.id]) { Object.assign(a[r.c][r.id], lsClean(d)); lsSave(a); } };
+const deleteDoc = async r => { if (!lsIsL(r)) return _deleteDoc(r); const a = lsAll(); if (a[r.c]) { delete a[r.c][r.id]; lsSave(a); } };
+const onSnapshot = (q, cb, er) => _onSnapshot(q, cb, er);
 
 // Firebase প্রজেক্ট: krishi-4b93c
 const firebaseConfig = {
@@ -136,7 +184,9 @@ const UP = {
 'ঢাকা':['ধামরাই','দোহার','কেরানীগঞ্জ','নবাবগঞ্জ','সাভার'],
 'রংপুর':['রংপুর সদর','গঙ্গাচড়া','কাউনিয়া','বদরগঞ্জ','মিঠাপুকুর','পীরগাছা','পীরগঞ্জ','তারাগঞ্জ']};
 const upz = d => UP[d] || [d + ' সদর', 'অন্যান্য উপজেলা'];
-const CATS = ['ধান ও শস্য','সবজি','ফল','মাছ','গবাদিপশু ও দুধ','বীজ ও চারা','সার ও কীটনাশক','কৃষি যন্ত্রপাতি'];
+const CATX = { 'হাঁস-মুরগি ও ডিম': 'গবাদিপশু ও দুধ', 'ছাগল-ভেড়া': 'গবাদিপশু ও দুধ', 'পশুখাদ্য': 'সার ও কীটনাশক', 'কৃষি যন্ত্র ভাড়া': 'কৃষি যন্ত্রপাতি', 'মধু ও মৌচাষ': 'ফল' };
+const catOf = p => p.sub || p.category;
+const CATS = ['ধান ও শস্য','সবজি','ফল','মাছ','গবাদিপশু ও দুধ','হাঁস-মুরগি ও ডিম','ছাগল-ভেড়া','পশুখাদ্য','বীজ ও চারা','সার ও কীটনাশক','কৃষি যন্ত্রপাতি','কৃষি যন্ত্র ভাড়া','মধু ও মৌচাষ'];
 // বপন/রোপণের দিন থেকে গোনা কাজের সময়সূচি
 const FN = { u: 'ইউরিয়া', t: 'টিএসপি', m: 'এমওপি (পটাশ)', g: 'জিপসাম', z: 'জিংক সালফেট', o: 'জৈব সার (গোবর/কম্পোস্ট)', b: 'বোরাক্স' };
 const UN = { 'শতক': 1, 'বিঘা': 33, 'একর': 100 };
@@ -179,7 +229,7 @@ function plan(name, areaSh) {
 const evText = e => e.label + (e.fert.length ? ' → ' + e.fert.map(([n, k]) => n + ' ' + kgs(k)).join(', ') : '');
 
 
-const fb = initializeApp(firebaseConfig), auth = getAuth(fb), db = getFirestore(fb);
+const fb = initializeApp(firebaseConfig), auth = getAuth(fb), db = (() => { try { return initializeFirestore(fb, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); } catch { return getFirestore(fb); } })();
 const $ = i => document.getElementById(i), BN = '০১২৩৪৫৬৭৮৯', bn = n => String(n).replace(/\d/g, d => BN[d]);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const opts = a => (a || []).map(x => `<option>${esc(x)}</option>`).join('');
@@ -215,16 +265,17 @@ onAuthStateChanged(auth, async u => {
   if (u) { GUEST = false; try { localStorage.removeItem('guest'); } catch { } }
   if (!u) { nu.forEach(x => x()); nu = []; NS = false; }
   if (u) {
-    const s = await getDoc(doc(db, 'users', u.uid));
-    if (s.exists()) ME = { id: u.uid, ...s.data() };
+    try { const s = await getDoc(doc(db, 'users', u.uid)); if (s.exists()) { ME = { id: u.uid, ...s.data() }; try { localStorage.setItem('me_c', JSON.stringify({ ...ME, createdAt: null })); } catch { } } }
+    catch { try { const c = JSON.parse(localStorage.getItem('me_c') || 'null'); if (c && c.id === u.uid) ME = c; } catch { } }
     if (ME?.banned) { await signOut(auth); return toast('এই অ্যাকাউন্ট বন্ধ করা হয়েছে'); }
   }
   route();
+  if (ME) setTimeout(offerMigrate, 1200);
 });
 
 /* ---------- রাউটার ---------- */
 let GUEST = false; try { GUEST = localStorage.getItem('guest') === '1'; } catch { }
-const PUBP = ['home', 'market', 'guide', 'fert', 'svc', 'doctor', 'conv'];
+const PUBP = ['home', 'market', 'guide', 'fert', 'svc', 'doctor', 'conv', 'book', 'farm', 'animal'];
 function route() {
   off.forEach(x => x()); off = [];
   if (SPK) { speechSynthesis.cancel(); SPK = false; }
@@ -234,9 +285,9 @@ function route() {
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + r));
   document.body.classList.toggle('anon', !authed && (!GUEST || r === 'login'));
   document.body.classList.toggle('guest', !authed && GUEST);
-  if (authed) { startNotif(); return ({ home, market, post, chat, help, me, favs, book, guide, fert, svc, farm, doctor, conv }[r] || home)(); }
+  if (authed) { startNotif(); return ({ home, market, post, chat, help, me, favs, book, guide, fert, svc, farm, doctor, conv, animal }[r] || home)(); }
   if (r === 'login' || !GUEST) return authView();
-  if (PUBP.includes(r)) return ({ home, market, guide, fert, svc, doctor, conv }[r])();
+  if (PUBP.includes(r)) return ({ home, market, guide, fert, svc, doctor, conv, book, farm, animal }[r])();
   gate(r);
 }
 
@@ -301,15 +352,15 @@ async function home() {
 <div class="card"><h3>💡 আজকের কৃষি পরামর্শ <button class="say sm" data-a="say" aria-label="শুনুন">🔊</button></h3><div>${MONTHS[new Date().getMonth()][1]}</div><div class="adv">⚠️ এ মাসে সতর্ক থাকুন: ${PEST[new Date().getMonth()]}</div></div>
 <div id="wx"><div class="sk" style="height:300px"></div></div>
 <div class="card"><h3>📊 আজকের বাজার দর <button class="say sm" data-a="say" aria-label="শুনুন">🔊</button></h3><div id="pr" class="mut">লোড হচ্ছে…</div></div>
-<div class="card"><h3>🌾 আমার ফসল</h3><div id="mc"></div><label>ফসল</label><select id="cs">${opts(Object.keys(CROPS))}</select><div class="row"><div><label>বপন বা রোপণের তারিখ</label><input type="date" id="cd"></div></div><div class="row"><div><label>জমির পরিমাণ</label><input id="ca" type="number" min="0" step="any" value="1"></div><div><label>একক</label><select id="cu"><option>বিঘা</option><option>শতক</option><option>একর</option></select></div></div><div class="row"><button data-a="addcrop">ফসল যোগ করুন</button></div><p class="mut" style="margin-bottom:0">তারিখ ও জমির পরিমাণ দিলে অ্যাপ বলে দেবে কবে কোন সার কতটুকু দিতে হবে।</p></div>`;
-  if (g) { const cc = [...document.querySelectorAll('#app .card')].find(x => x.querySelector('#mc')); if (cc) cc.outerHTML = BENCARD; }
+<div class="card"><h3>🌾 আমার ফসল</h3><div id="mc"></div><label>ফসল</label><select id="cs">${opts(Object.keys(CROPS))}</select><div class="row"><div><label>বপন বা রোপণের তারিখ</label><input type="date" id="cd"></div></div><div class="row"><div><label>জমির পরিমাণ</label><input id="ca" type="number" min="0" step="any" value="1"></div><div><label>একক</label><select id="cu"><option>বিঘা</option><option>শতক</option><option>একর</option></select></div></div><div class="row"><button data-a="addcrop">ফসল যোগ করুন</button></div><p class="mut" style="margin-bottom:0">তারিখ ও জমির পরিমাণ দিলে অ্যাপ বলে দেবে কবে কোন সার কতটুকু দিতে হবে।${g ? ' 📱 অ্যাকাউন্ট ছাড়া এই তথ্য শুধু আপনার ফোনে থাকে।' : ''}</p></div>`;
   if ($('cd')) $('cd').value = today();
   const tk = setInterval(tick, 1000), rf = setInterval(() => wxLoad(), 600000);
   off.push(() => { clearInterval(tk); clearInterval(rf); });
   wxLoad();
   getDocs(query(col('prices'), orderBy('createdAt', 'desc'), limit(30))).then(s => $('pr').innerHTML = s.docs.length ? priceRows(s.docs) : 'এখনো দর দেওয়া হয়নি').catch(() => $('pr').textContent = UID ? 'দর আনা যায়নি' : 'দর দেখতে ফ্রি অ্যাকাউন্ট খুলুন');
-  if (!g) crops();
-  $('app').insertAdjacentHTML('beforeend', '<div class="card" style="text-align:center"><h3>📣 বন্ধুদের জানান</h3><p class="mut">অ্যাপটি অন্য কৃষক ভাইদের সাথে শেয়ার করুন।</p><button data-a="shareapp">অ্যাপ শেয়ার করুন</button></div>');
+  crops();
+  if (g) $('app').insertAdjacentHTML('beforeend', BENCARD);
+  $('app').insertAdjacentHTML('beforeend', '<div class="card" style="text-align:center"><h3>📲 ফোনে অ্যাপ হিসেবে রাখুন</h3><p class="mut">একবার ইনস্টল করলে ইন্টারনেট ছাড়াও গাইড, হিসাব ও খাতা চলবে।</p><button data-a="inst">ইনস্টল করুন</button></div><div class="card" style="text-align:center"><h3>📣 বন্ধুদের জানান</h3><p class="mut">অ্যাপটি অন্য কৃষক ভাইদের সাথে শেয়ার করুন।</p><button data-a="shareapp">অ্যাপ শেয়ার করুন</button></div>');
 }
 const DC = {"ঢাকা": [23.81, 90.41], "গাজীপুর": [24.0, 90.42], "নারায়ণগঞ্জ": [23.62, 90.5], "টাঙ্গাইল": [24.25, 89.92], "মানিকগঞ্জ": [23.86, 90.0], "মুন্সিগঞ্জ": [23.55, 90.53], "নরসিংদী": [23.92, 90.72], "কিশোরগঞ্জ": [24.43, 90.78], "ফরিদপুর": [23.61, 89.84], "গোপালগঞ্জ": [23.01, 89.83], "মাদারীপুর": [23.17, 90.2], "রাজবাড়ী": [23.76, 89.64], "শরীয়তপুর": [23.22, 90.35], "ময়মনসিংহ": [24.75, 90.41], "জামালপুর": [24.92, 89.94], "নেত্রকোনা": [24.87, 90.73], "শেরপুর": [25.02, 90.02], "চট্টগ্রাম": [22.36, 91.78], "কক্সবাজার": [21.43, 91.98], "কুমিল্লা": [23.46, 91.18], "ফেনী": [23.02, 91.4], "ব্রাহ্মণবাড়িয়া": [23.96, 91.11], "রাঙ্গামাটি": [22.65, 92.17], "নোয়াখালী": [22.87, 91.1], "চাঁদপুর": [23.23, 90.67], "লক্ষ্মীপুর": [22.94, 90.84], "খাগড়াছড়ি": [23.12, 91.98], "বান্দরবান": [22.19, 92.22], "রাজশাহী": [24.37, 88.6], "বগুড়া": [24.85, 89.37], "জয়পুরহাট": [25.1, 89.02], "নওগাঁ": [24.8, 88.93], "নাটোর": [24.41, 89.0], "চাঁপাইনবাবগঞ্জ": [24.6, 88.28], "পাবনা": [24.0, 89.23], "সিরাজগঞ্জ": [24.45, 89.7], "রংপুর": [25.75, 89.25], "দিনাজপুর": [25.63, 88.64], "গাইবান্ধা": [25.33, 89.53], "কুড়িগ্রাম": [25.81, 89.65], "লালমনিরহাট": [25.99, 89.45], "নীলফামারী": [25.93, 88.86], "পঞ্চগড়": [26.34, 88.55], "ঠাকুরগাঁও": [26.03, 88.46], "খুলনা": [22.82, 89.55], "বাগেরহাট": [22.65, 89.79], "চুয়াডাঙ্গা": [23.64, 88.85], "যশোর": [23.17, 89.21], "ঝিনাইদহ": [23.54, 89.17], "কুষ্টিয়া": [23.9, 89.12], "মাগুরা": [23.49, 89.42], "মেহেরপুর": [23.76, 88.63], "নড়াইল": [23.17, 89.5], "সাতক্ষীরা": [22.72, 89.07], "বরিশাল": [22.7, 90.37], "বরগুনা": [22.15, 90.13], "ভোলা": [22.69, 90.65], "ঝালকাঠি": [22.64, 90.2], "পটুয়াখালী": [22.36, 90.33], "পিরোজপুর": [22.58, 89.97], "সিলেট": [24.9, 91.87], "হবিগঞ্জ": [24.38, 91.42], "মৌলভীবাজার": [24.48, 91.77], "সুনামগঞ্জ": [25.07, 91.4]};
 const WC = (c, day = 1) => c === 0 ? (day ? ['☀️', 'পরিষ্কার আকাশ', 'clear'] : ['🌙', 'পরিষ্কার রাত', 'night']) : c <= 3 ? ['⛅', 'আংশিক মেঘলা', 'cloud'] : c <= 48 ? ['🌫️', 'কুয়াশা', 'fog'] : c <= 57 ? ['🌦️', 'গুঁড়ি বৃষ্টি', 'rain'] : c <= 67 ? ['🌧️', 'বৃষ্টি', 'rain'] : c <= 82 ? ['🌧️', 'ভারী বৃষ্টি', 'rain'] : ['⛈️', 'বজ্রসহ বৃষ্টি', 'storm'];
@@ -329,8 +380,8 @@ async function wxLoad(pos) {
   WPOS = c;
   try {
     const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.la}&longitude=${c.lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=Asia%2FDhaka&forecast_days=7`);
-    if (!r.ok) throw 0; WX = await r.json(); WX.at = new Date(); wxDraw();
-  } catch { if ($('wx') && !WX) $('wx').innerHTML = '<div class="card"><h3>☁️ আবহাওয়া</h3><p class="mut">তথ্য আনা যায়নি। ইন্টারনেট দেখুন।</p><button data-a="wxr">আবার চেষ্টা করুন</button></div>'; }
+    if (!r.ok) throw 0; WX = await r.json(); WX.at = new Date(); try { localStorage.setItem('wxc', JSON.stringify({ d: WX, p: c, t: Date.now() })); } catch { } wxDraw();
+  } catch { if ($('wx') && !WX) { let cw = null; try { cw = JSON.parse(localStorage.getItem('wxc') || 'null'); } catch { } if (cw && cw.d) { WX = cw.d; WX.at = new Date(cw.t); WPOS = cw.p || WPOS; WX.old = true; wxDraw(); } else $('wx').innerHTML = '<div class="card"><h3>☁️ আবহাওয়া</h3><p class="mut">ইন্টারনেট নেই বলে আবহাওয়া আনা যায়নি। নেট এলে আবার দেখুন।</p><button data-a="wxr">আবার চেষ্টা করুন</button></div>'; } }
 }
 function wxDraw() {
   const box = $('wx'); if (!box || !WX) return;
@@ -346,14 +397,14 @@ function wxDraw() {
   box.innerHTML = `<section class="wx" data-e="${w[0]}" style="background:linear-gradient(145deg,${SKY[w[2]]})"><div class="top"><div><div class="loc">📍 ${esc(WPOS.label)}</div><div class="dt" id="wdt"></div><div class="clk" id="wclk"></div></div><div class="tb"><button data-a="sayWx" aria-label="শুনুন">🔊</button><button data-a="gps" aria-label="আমার অবস্থান">📍</button><button data-a="wxr" aria-label="নতুন করে আনুন">🔄</button></div></div>
 <div class="big">${bn(Math.round(c.temperature_2m))}°</div><div class="cond">${w[0]} ${w[1]}</div><div class="dt">অনুভূত ${bn(Math.round(c.apparent_temperature))}° • সর্বোচ্চ ${bn(Math.round(d.temperature_2m_max[0]))}° / সর্বনিম্ন ${bn(Math.round(d.temperature_2m_min[0]))}°</div>
 <div class="g3"><div class="gi">💧 আর্দ্রতা<b>${bn(c.relative_humidity_2m)}%</b></div><div class="gi">💨 বাতাস<b>${bn(Math.round(c.wind_speed_10m))} কিমি/ঘ</b></div><div class="gi">🌧️ বৃষ্টি<b>${bn(c.precipitation)} মিমি</b></div><div class="gi">🌅 সূর্যোদয়<b>${tm(d.sunrise[0], { hour: 'numeric', minute: '2-digit' })}</b></div><div class="gi">🌇 সূর্যাস্ত<b>${tm(d.sunset[0], { hour: 'numeric', minute: '2-digit' })}</b></div><div class="gi">☔ বৃষ্টির সম্ভাবনা<b>${bn(d.precipitation_probability_max[0] || 0)}%</b></div></div>
-<div class="hrs">${hrs}</div><div class="adv">🌱 ${AD.join('<br>🌱 ')}</div><div class="upd">সর্বশেষ হালনাগাদ: ${tm(WX.at, { hour: 'numeric', minute: '2-digit' })} • প্রতি ১০ মিনিটে নিজে নতুন হয়</div></section>
+<div class="hrs">${hrs}</div><div class="adv">🌱 ${AD.join('<br>🌱 ')}</div><div class="upd">সর্বশেষ হালনাগাদ: ${tm(WX.at, { hour: 'numeric', minute: '2-digit' })} • ${WX.old ? '📴 অফলাইন, পুরনো তথ্য' : 'প্রতি ১০ মিনিটে নিজে নতুন হয়'}</div></section>
 <div class="card"><h3>📅 ৭ দিনের পূর্বাভাস</h3>${d.time.map((t, i) => { const x = WC(d.weather_code[i]); return `<div class="fcd"><span>${i === 0 ? 'আজ' : new Date(t + 'T12:00:00').toLocaleDateString('bn-BD', { weekday: 'long' })}</span><span>${x[0]}</span><span>${bn(Math.round(d.temperature_2m_min[i]))}° / ${bn(Math.round(d.temperature_2m_max[i]))}°</span><span class="mut">☔ ${bn(d.precipitation_probability_max[i] || 0)}%</span></div>`; }).join('')}</div>`;
   tick();
 }
 A.wxr = () => wxLoad();
 A.gps = () => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => wxLoad({ la: p.coords.latitude, lo: p.coords.longitude, label: 'আপনার বর্তমান অবস্থান' }), () => toast('লোকেশনের অনুমতি দিন')) : toast('ফোনে লোকেশন সমর্থিত নয়');
 async function crops() {
-  const s = await getDocs(col('users', UID, 'crops'));
+  const s = await getDocs(col('users', UID || 'local', 'crops'));
   $('mc').innerHTML = s.docs.length ? s.docs.map(d => {
     const c = d.data(), n = Math.floor((Date.now() - new Date(c.date)) / 864e5), ar = c.area || 33, ev = plan(c.crop, ar), nx = ev.find(e => e.day >= n);
     const dt = e => new Date(new Date(c.date).getTime() + e.day * 864e5).toLocaleDateString('bn-BD', { day: 'numeric', month: 'long' });
@@ -363,8 +414,8 @@ async function crops() {
 <button class="sm del" data-a="dc" data-v="${d.id}">মুছুন</button></div>`;
   }).join('') : '<p class="mut">কোনো ফসল যোগ করা হয়নি।</p>';
 }
-A.addcrop = async () => { const a = (+$('ca').value || 1) * UN[$('cu').value]; await addDoc(col('users', UID, 'crops'), { crop: $('cs').value, date: $('cd').value, area: a }); crops(); };
-A.dc = async id => { await deleteDoc(doc(db, 'users', UID, 'crops', id)); crops(); };
+A.addcrop = async () => { const a = (+$('ca').value || 1) * UN[$('cu').value]; await addDoc(col('users', UID || 'local', 'crops'), { crop: $('cs').value, date: $('cd').value, area: a }); crops(); };
+A.dc = async id => { await deleteDoc(doc(db, 'users', UID || 'local', 'crops', id)); crops(); };
 
 /* ---------- বাজার: কাছের পোস্ট আগে, তারপর সারা দেশের ---------- */
 const nearOf = p => !ME ? 1 : (p.upazila === ME.upazila && p.district === ME.district ? 4 : p.district === ME.district && p.division === ME.division ? 3 : p.division === ME.division ? 2 : 1);
@@ -379,7 +430,7 @@ async function feed() {
 const card = p => `<article class="pcard">${p.images?.[0] ? `<div class="ph"><img src="${esc(p.images[0])}" alt="${esc(p.title)}" loading="lazy"><button class="heart" data-a="fav" data-v="${p.id}" aria-label="পছন্দ">${FAV.has(p.id) ? '❤️' : '🤍'}</button></div>` : ''}<div class="pb">
 <span class="tag ${p.r > 2 ? 'n' : ''}">${ME ? NEAR[p.r] : 'সারা দেশ'}</span> ${p.saleType !== 'retail' ? '<span class="tag w">পাইকারি</span>' : ''}<button class="say sm" data-a="say" aria-label="শুনুন">🔊</button><h3>${esc(p.title)}</h3>
 <div class="price">৳${bn(p.price)}<small>/${esc(p.unit)}</small></div>${p.saleType !== 'retail' ? `<div class="mut">পাইকারি ৳${bn(p.wholesalePrice)}/${esc(p.unit)} (ন্যূনতম ${bn(p.minWholesaleQty)})</div>` : ''}
-<div class="mut">${esc(p.category)} • মজুত ${bn(p.qty)} ${esc(p.unit)}</div><div class="sl">${p.sellerPhoto ? `<img class="av" src="${esc(p.sellerPhoto)}" alt="" loading="lazy">` : '<span class="av">👤</span>'}<span><b>${esc(p.sellerName)}</b><br>📍 ${p.sellerVillage ? esc(p.sellerVillage) + ', ' : ''}${esc(p.upazila)}, ${esc(p.district)}</span></div>
+<div class="mut">${esc(catOf(p))} • মজুত ${bn(p.qty)} ${esc(p.unit)}</div><div class="sl">${p.sellerPhoto ? `<img class="av" src="${esc(p.sellerPhoto)}" alt="" loading="lazy">` : '<span class="av">👤</span>'}<span><b>${esc(p.sellerName)}</b><br>📍 ${p.sellerVillage ? esc(p.sellerVillage) + ', ' : ''}${esc(p.upazila)}, ${esc(p.district)}</span></div>
 ${p.sellerId !== UID ? `<div class="row"><button data-a="order" data-v="${p.id}">অর্ডার করুন</button><button class="alt" data-a="msg" data-v="${p.id}">💬</button><button class="alt" data-a="share" data-v="${p.id}">↗</button><button class="alt" data-a="rep" data-v="${p.id}" title="রিপোর্ট">🚩</button></div>` : '<div class="mut">এটি আপনার পোস্ট</div>'}</div></article>`;
 let FLT = 'all';
 async function loadFav() { try { FAV = new Set((await getDocs(col('users', UID, 'favs'))).docs.map(d => d.id)); } catch { } }
@@ -388,7 +439,7 @@ async function market() {
   $('app').innerHTML = `<input id="q" placeholder="🔍 ধান, সবজি, ট্রাক্টর…"><div class="chips" id="ch"><a class="chip" href="#favs">❤️ পছন্দ</a>${CH.map(c => `<button class="chip ${c[0] === FLT ? 'on' : ''}" data-a="flt" data-v="${esc(c[0])}">${esc(c[1])}</button>`).join('')}</div><div id="ml" class="grid"><div class="sk"></div><div class="sk"></div></div>`;
   try { await loadFav(); ALL = await feed(); ALL.forEach(p => P[p.id] = p); } catch (e) { console.error(e); return $('ml').innerHTML = '<p class="mut">পোস্ট আনা যায়নি। ইন্টারনেট দেখুন।</p>'; }
   A.draw = () => {
-    const q = $('q').value.trim(); let L = ALL.filter(p => (!q || (p.title + (p.description || '')).includes(q)) && (FLT === 'all' || FLT === 'cheap' || (FLT === 'near' ? p.r >= 3 : FLT === 'ws' ? p.saleType !== 'retail' : p.category === FLT)));
+    const q = $('q').value.trim(); let L = ALL.filter(p => (!q || (p.title + (p.description || '')).includes(q)) && (FLT === 'all' || FLT === 'cheap' || (FLT === 'near' ? p.r >= 3 : FLT === 'ws' ? p.saleType !== 'retail' : catOf(p) === FLT)));
     if (FLT === 'cheap') L = [...L].sort((a, b) => a.price - b.price);
     $('ml').innerHTML = L.length ? L.map(card).join('') : '<p class="mut">কোনো পণ্য পাওয়া যায়নি।</p>';
   };
@@ -411,13 +462,13 @@ function book() {
   $('bdt').value = today(); bookLoad();
 }
 async function bookLoad() {
-  const L = (await getDocs(query(col('users', UID, 'ledger'), orderBy('date', 'desc'), limit(100)))).docs.map(d => ({ id: d.id, ...d.data() })), mo = today().slice(0, 7);
+  const L = (await getDocs(query(col('users', UID || 'local', 'ledger'), orderBy('date', 'desc'), limit(100)))).docs.map(d => ({ id: d.id, ...d.data() })), mo = today().slice(0, 7);
   const sum = (a, f2) => a.filter(f2).reduce((t, x) => t + x.amount, 0), inc = sum(L, x => x.type === 'in'), out = sum(L, x => x.type === 'out'), mi = sum(L, x => x.type === 'in' && x.date.startsWith(mo)), mout = sum(L, x => x.type === 'out' && x.date.startsWith(mo));
   $('bs').innerHTML = `<div>আয়<b style="color:var(--pri)">৳${bn(inc)}</b></div><div>খরচ<b style="color:var(--red)">৳${bn(out)}</b></div><div>${inc - out >= 0 ? 'লাভ' : 'ক্ষতি'}<b>৳${bn(Math.abs(inc - out))}</b></div><div style="grid-column:1/-1">এই মাসে: আয় ৳${bn(mi)} • খরচ ৳${bn(mout)}</div>`;
   $('bl').innerHTML = L.map(x => `<div class="it"><b>${x.type === 'in' ? '➕' : '➖'} ৳${bn(x.amount)}</b> ${esc(x.note)} <span class="mut">• ${bn(x.date)}</span> <button class="sm del" data-a="bdel" data-v="${x.id}">মুছুন</button></div>`).join('') || '<p class="mut">খাতা খালি। প্রথম হিসাবটি লিখুন।</p>';
 }
-A.badd = async () => { const a = +$('ba').value; if (!a || !$('bn').value.trim()) return toast('বিবরণ ও টাকা দিন'); await addDoc(col('users', UID, 'ledger'), { type: $('bt').value, note: $('bn').value.trim().slice(0, 100), amount: a, date: $('bdt').value || today(), createdAt: serverTimestamp() }); $('bn').value = ''; $('ba').value = ''; bookLoad(); };
-A.bdel = async id => { await deleteDoc(doc(db, 'users', UID, 'ledger', id)); bookLoad(); };
+A.badd = async () => { const a = +$('ba').value; if (!a || !$('bn').value.trim()) return toast('বিবরণ ও টাকা দিন'); await addDoc(col('users', UID || 'local', 'ledger'), { type: $('bt').value, note: $('bn').value.trim().slice(0, 100), amount: a, date: $('bdt').value || today(), createdAt: serverTimestamp() }); $('bn').value = ''; $('ba').value = ''; bookLoad(); };
+A.bdel = async id => { await deleteDoc(doc(db, 'users', UID || 'local', 'ledger', id)); bookLoad(); };
 
 /* ---------- অর্ডার ও মেসেজ ---------- */
 A.order = id => {
@@ -497,9 +548,9 @@ A.doPost = async () => {
     const images = [];
     for (const x of fl) images.push(await shrink(x));
     if (images.join('').length > 600000) throw new Error('big');
-    await addDoc(col('products'), { sellerId: UID, sellerName: ME.name, sellerVillage: ME.village || '', sellerPhoto: ME.photo || '', title, description: $('pd').value.trim(), category: $('pc').value, price: price || ws, unit: $('pu').value, qty, saleType: sale, wholesalePrice: ws, minWholesaleQty: mn, scope: $('pr').value, division: ME.division, district: ME.district, upazila: ME.upazila, images, status: 'active', createdAt: serverTimestamp() });
+    await addDoc(col('products'), { sellerId: UID, sellerName: ME.name, sellerVillage: ME.village || '', sellerPhoto: ME.photo || '', title, description: $('pd').value.trim(), category: CATX[$('pc').value] || $('pc').value, sub: CATX[$('pc').value] ? $('pc').value : '', price: price || ws, unit: $('pu').value, qty, saleType: sale, wholesalePrice: ws, minWholesaleQty: mn, scope: $('pr').value, division: ME.division, district: ME.district, upazila: ME.upazila, images, status: 'active', createdAt: serverTimestamp() });
     toast('পোস্ট প্রকাশিত হয়েছে ✅'); location.hash = '#market';
-  } catch (e) { console.error(e); toast(e.message === 'big' ? 'ছবিগুলো বেশি বড়, কম ছবি দিন' : 'পোস্ট ব্যর্থ হয়েছে'); b.disabled = false; b.textContent = 'পোস্ট করুন'; }
+  } catch (e) { console.error(e); toast(e.message === 'big' ? 'ছবিগুলো বেশি বড়, কম ছবি দিন' : e.code === 'permission-denied' ? 'পোস্ট হয়নি: Firebase-এর নতুন নিয়ম এখনো বসানো হয়নি (অ্যাডমিন প্যানেল থেকে নিয়ম কপি করে Publish দিন)' : !navigator.onLine ? 'পোস্ট করতে ইন্টারনেট লাগবে' : 'পোস্ট ব্যর্থ হয়েছে'); b.disabled = false; b.textContent = 'পোস্ট করুন'; }
 };
 
 /* ---------- কৃষি সহায়তা: AI প্রশ্ন + হিসাব ---------- */
@@ -556,6 +607,13 @@ pest: [
 { i: '🟨', t: 'হলুদ আঠালো ফাঁদ', w: 'সাদা মাছি, জাব পোকা ও ফড়িং ধরে', m: 'হলুদ রঙের প্লাস্টিক, টিন বা কাগজ, আঠা (গ্রিজ বা মোটর অয়েল), কাঠি', s: ['হলুদ পাতের দুই পাশে আঠা মাখান', 'কাঠিতে লাগিয়ে ফসলের মাথার সামান্য ওপরে সারিতে পুঁতুন', 'পোকা জমলে পরিষ্কার করে আবার আঠা দিন'], u: 'পোকা দেখা দিলেই লাগান, প্রতি সপ্তাহে দেখুন', n: 'বেশি ঘন করে লাগাবেন না, উপকারী পোকাও আটকে যেতে পারে।' },
 { i: '🐦', t: 'পাখি বসার ডাল (পার্চিং)', w: 'ধান ও সবজির পোকা পাখিতে খেয়ে দেয়, খরচ নেই', m: 'ডালপালা বা বাঁশের খুঁটি', s: ['জমিতে ২-৩ হাত উঁচু ডালপালা বা খুঁটি পুঁতে দিন', 'কয়েক মিটার পর পর রাখুন', 'আক্রান্ত ডগা বা পাতা কেটে মাটিতে পুঁতে ফেলুন'], u: 'চারা রোপণের পর থেকে ফসল ওঠা পর্যন্ত', n: 'বেগুনের ডগা ও ফল ছিদ্রকারী পোকায় আক্রান্ত ডগা সাথে সাথে কেটে ফেলুন।' }]};
 GUIDE.live = [
+{ i: '🐔', t: 'ব্রয়লার পালনের ধাপ', w: 'ঘর, তাপ, খাবার ও বিক্রির সময়', l: ['কী লাগবে', 'কী করবেন', 'কত দিনে'], m: 'শুকনো ও বাতাস চলাচলের ঘর, তুষ বা কাঠের গুঁড়ার বিছানা, তাপ দেওয়ার ব্যবস্থা (ব্রুডার), খাবার-পানির পাত্র, বয়স অনুযায়ী ব্রয়লার খাবার', s: ['বাচ্চা আনার আগে ঘর পরিষ্কার করে জীবাণুনাশক দিন, ২-৩ দিন ফাঁকা রাখুন', 'প্রতি বাচ্চার জন্য প্রায় ১ বর্গফুট জায়গা রাখুন, ২-৩ ইঞ্চি পুরু শুকনো বিছানা দিন', 'প্রথম সপ্তাহে ঘর প্রায় ৩৫°C গরম রাখুন, তারপর প্রতি সপ্তাহে প্রায় ৩°C করে কমান। বাচ্চা জড়ো হলে ঠান্ডা, ছড়িয়ে হাঁপালে বেশি গরম', 'সবসময় পরিষ্কার পানি ও বয়স অনুযায়ী খাবার দিন, খাবার হঠাৎ বদলাবেন না', 'মরা মুরগি সাথে সাথে সরিয়ে মাটিতে পুঁতে ফেলুন'], u: 'সাধারণত ২৮-৩৫ দিনে ১.৫-২ কেজি ওজনে বিক্রি করা হয়', n: 'বাচ্চা আনার আগেই টিকার সূচি ঠিক করুন এবং কাছের প্রাণিসম্পদ অফিস বা ডাক্তারের নম্বর রাখুন।' },
+{ i: '💉', t: 'মুরগির টিকার সাধারণ সূচি', w: 'সময়মতো টিকায় মড়ক কমে', l: ['কোথায় পাবেন', 'সূচি (বয়স অনুযায়ী)', 'মনে রাখুন'], m: 'প্রাণিসম্পদ অফিস, হ্যাচারি বা ভেটেরিনারি ডাক্তার', s: ['১ম দিন: মারেক্স (হ্যাচারিতেই দেওয়া হয়)', '৩-৫ দিন: রানীক্ষেত (বেবি চিক) চোখে বা নাকে ফোঁটা', '১০-১২ দিন: গামবোরো (১ম মাত্রা)', '১৭-২১ দিন: গামবোরো (২য় মাত্রা)', '২১-২৫ দিন: রানীক্ষেত (লাসোটা) বুস্টার', 'দেশি ও সোনালী মুরগিতে পরে আরও টিকা (যেমন ফাউল পক্স, কলেরা) লাগতে পারে, ডাক্তারের সূচি মানুন'], u: 'টিকা ঠান্ডা অবস্থায় রাখুন, খোলার পর দ্রুত ব্যবহার করুন', n: 'বয়স ও এলাকাভেদে সূচি বদলায়। সবসময় স্থানীয় প্রাণিসম্পদ অফিস বা ডাক্তারের সূচি অনুযায়ী টিকা দিন।' },
+{ i: '🥚', t: 'ডিমপাড়া মুরগির যত্ন', w: 'ডিমের সংখ্যা ও মান ধরে রাখতে', l: ['প্রয়োজন', 'কী করবেন', 'কখন'], m: 'লেয়ার খাবার, ঝিনুক বা চুনের গুঁড়া (ক্যালসিয়াম), নেস্ট বক্স, পরিষ্কার পানি', s: ['প্রায় ১৮-২০ সপ্তাহ বয়স থেকে ডিম পাড়া শুরু হয়, এর আগে থেকে লেয়ার খাবারে যান', 'প্রতি ৪-৫টি মুরগির জন্য একটি নেস্ট বক্স রাখুন, শুকনো খড় দিন', 'দিন-রাত মিলিয়ে প্রায় ১৪-১৬ ঘণ্টা আলো থাকলে ডিম ভালো হয়', 'ডিম দিনে ২-৩ বার তুলুন, ফাটা ডিম আলাদা করুন', 'নরম খোসার ডিম হলে ক্যালসিয়াম বাড়ান'], u: 'প্রতিদিন সকালে মুরগির স্বাস্থ্য দেখুন ও ডিম গুনে লিখে রাখুন (হাঁস-মুরগির হিসাবে বা কৃষি খাতায়)', n: 'হঠাৎ ডিম কমে গেলে রোগ বা চাপের লক্ষণ হতে পারে, ডাক্তারের পরামর্শ নিন।' },
+{ i: '🦆', t: 'হাঁস পালন', w: 'ঘর, খাবার ও টিকা', l: ['লাগবে', 'কী করবেন', 'কখন'], m: 'শুকনো ঘর, ছায়া, পানির ব্যবস্থা, ভাত-খুদ-শামুক ও বাজারের হাঁসের খাবার', s: ['রাতে নিরাপদ ও শুকনো ঘরে রাখুন, দিনে খোলা জায়গা ও পানি দিন', 'ডাক প্লেগ ও ডাক কলেরার টিকার সময় প্রাণিসম্পদ অফিসে জেনে নিন ও সময়মতো দিন', 'পচা বা ভেজা খাবার দেবেন না', 'ডিম ফোটে ২৮ দিনে (বড় মুসকোভি হাঁসে প্রায় ৩৫ দিন)', 'ছোট বাচ্চা প্রথম ১-২ সপ্তাহ গরম ও শুকনো জায়গায় রাখুন'], u: 'টিকা ও খাবারের সূচি স্থানীয় অফিসের পরামর্শমতো', n: 'হঠাৎ অনেক হাঁস মরলে নিজে না ধরে দ্রুত প্রাণিসম্পদ অফিসে জানান।' },
+{ i: '🩺', t: 'মুরগির সাধারণ রোগ ও প্রথম করণীয়', w: 'লক্ষণ দেখে দ্রুত ব্যবস্থা', l: ['লক্ষণ', 'এখনই করণীয়', 'সাবধানতা'], m: 'রানীক্ষেত: ঝিমানো, সবুজাভ পাতলা পায়খানা, ঘাড় বাঁকা, হঠাৎ মড়ক। গামবোরো: ৩-৬ সপ্তাহে ঝিমানো, সাদা পানির মতো পায়খানা। কলেরা: ঝুঁটি নীলচে, হঠাৎ মড়ক, হাঁসেও হয়। কক্সিডিওসিস: রক্তমাখা পায়খানা, ভেজা বিছানা।', s: ['অসুস্থ মুরগি সাথে সাথে আলাদা করুন', 'ঘর শুকনো ও পরিষ্কার রাখুন, ভেজা বিছানা বদলান', 'পরিষ্কার পানি দিন, চাপ কমাতে ভিটামিন-ইলেকট্রোলাইট পানিতে মেশানো যায়', 'দ্রুত কাছের প্রাণিসম্পদ অফিস বা ডাক্তারকে লক্ষণ ও ছবিসহ জানান', 'মরা মুরগি মাটিতে পুঁতুন বা পুড়িয়ে ফেলুন'], u: 'লক্ষণ দেখামাত্র ডাক্তারকে জানান, দেরি করবেন না', n: 'নিজে অ্যান্টিবায়োটিকের মাত্রা ঠিক করবেন না। হঠাৎ অনেক মুরগি মরলে খালি হাতে ধরবেন না, দ্রুত প্রাণিসম্পদ অফিসে জানান (হেল্পলাইন ১৬৩৫৮)।' },
+{ i: '🐐', t: 'ছাগল পালনের মূল কথা', w: 'ঘর, টিকা ও খাবার', l: ['লাগবে', 'কী করবেন', 'কখন'], m: 'উঁচু মাচার ঘর, সবুজ ঘাস-পাতা, দানাদার খাবার, পরিষ্কার পানি', s: ['মাটি থেকে উঁচু, শুকনো মাচার ঘর করুন (ভেজা মাটিতে রোগ বেশি)', 'পিপিআর (ছাগলের প্লেগ) টিকা প্রাণিসম্পদ অফিসে পাওয়া যায়, বাচ্চার বয়স ৩-৪ মাস হলে দিন', 'বছরে ২ বার কৃমিনাশক খাওয়ান', 'সবুজ ঘাস ও পাতার সাথে দানাদার খাবার ও পরিষ্কার পানি দিন', 'নতুন ছাগল কিনলে ১৫ দিন আলাদা রাখুন'], u: 'বর্ষার আগে ও শীতের শুরুতে কৃমিনাশক', n: 'টিকা ও ওষুধের মাত্রা ডাক্তারের কাছে জানুন।' },
+
 { i: '🐄', t: 'গরুর টিকা', w: 'রোগ ঠেকাতে সময়মতো টিকা', l: ['কোথায় পাবেন', 'কী করবেন', 'কখন'], m: 'উপজেলা প্রাণিসম্পদ অফিস বা সরকারি ভেটেরিনারি ডাক্তার', s: ['তড়কা, বাদলা, গলাফুলা ও ক্ষুরারোগের টিকা সরকারি প্রাণিসম্পদ অফিসে পাওয়া যায়', 'গরু সুস্থ থাকা অবস্থায় টিকা দিন', 'টিকার তারিখ লিখে রাখুন'], u: 'কোন টিকা কখন দেবেন তা প্রাণিসম্পদ অফিস জানাবে। সাধারণত বর্ষার আগে দেওয়া হয়', n: 'অসুস্থ বা গর্ভের শেষ সময়ের গরুতে টিকা দেওয়ার আগে ডাক্তারের পরামর্শ নিন।' },
 { i: '🐐', t: 'কৃমিনাশক ও পশুর যত্ন', w: 'গরু-ছাগলের ওজন ও দুধ বাড়াতে', l: ['প্রয়োজন', 'কী করবেন', 'কখন'], m: 'কৃমিনাশক ওষুধ (প্রাণিসম্পদ অফিস বা ডাক্তারের পরামর্শে), পরিষ্কার পানি, শুকনো ঘর', s: ['বছরে ২ বার কৃমিনাশক খাওয়ান', 'ঘর শুকনো ও পরিষ্কার রাখুন, গোবর-চনা জমতে দেবেন না', 'ভেজা বা জমে থাকা পানির ঘাস খাওয়ানো এড়ান'], u: 'বর্ষার আগে ও শীতের শুরুতে। ওষুধের মাত্রা ডাক্তার বলে দেবেন', n: 'নিজে থেকে ওষুধের মাত্রা ঠিক করবেন না।' },
 { i: '🐟', t: 'পুকুর প্রস্তুতি', w: 'ভালো ফলনের জন্য পোনা ছাড়ার আগে', l: ['লাগবে', 'ধাপ', 'কখন'], m: 'চুন, জাল, পুকুর শুকানোর সুবিধা', s: ['পুকুর শুকিয়ে বা জাল টেনে অনাকাঙ্ক্ষিত মাছ ও আগাছা সরান', 'প্রতি শতকে প্রায় ১ কেজি চুন ছিটান', '৫-৭ দিন পর পানি ভরুন', 'পানির রঙ হালকা সবুজ হলে সকালে বা বিকেলে পোনা ছাড়ুন'], u: 'পোনা ছাড়ার ৫-৭ দিন আগে প্রস্তুতি শেষ করুন', n: 'পানি খুব গাঢ় সবুজ বা দুর্গন্ধ হলে আংশিক পানি বদলান।' },
@@ -566,7 +624,7 @@ const SEASONS = [
 { n: 'খরিফ-২ / বর্ষাকাল', m: 'জুলাই – সেপ্টেম্বর', mo: [6, 7, 8], i: '🌧️', c: { 'ধান ও শস্য': 'রোপা আমন ধান (জুলাই-আগস্ট)', 'সবজি': 'কলমি, ডাঁটা, পুঁইশাক, কচু, বরবটি, লাউ, কুমড়া, ঝিঙা', 'বীজতলা': 'শীতের সবজির বীজতলা আগস্ট-সেপ্টেম্বরে শুরু করুন', 'ফল': 'পেয়ারা, কলা, কাঁঠাল' } }];
 let GT = 'season';
 function guide() {
-  const mo = new Date().getMonth(), T = [['season', '🌾 মৌসুমি ফসল'], ['fert', '🌱 জৈব সার'], ['pest', '🐛 জৈব বালাইনাশক'], ['live', '🐄 পশু ও মাছ'], ['cal', '📅 মাসিক পরামর্শ']], SB = '<button class="say sm" data-a="say" aria-label="শুনুন">🔊</button>';
+  const mo = new Date().getMonth(), T = [['season', '🌾 মৌসুমি ফসল'], ['fert', '🌱 জৈব সার'], ['pest', '🐛 জৈব বালাইনাশক'], ['live', '🐄 পশু, পাখি ও মাছ'], ['cal', '📅 মাসিক পরামর্শ']], SB = '<button class="say sm" data-a="say" aria-label="শুনুন">🔊</button>';
   const body = GT === 'cal' ? MONTHS.map((m, i) => `<div class="card" style="${i === mo ? 'border:2px solid var(--acc)' : ''}">${SB}<h3>${m[0]} ${i === mo ? '<span class="tag n">এই মাস</span>' : ''}</h3><div>${m[1]}</div></div>`).join('')
     : GT === 'season' ? SEASONS.map(x => `<div class="card" style="${x.mo.includes(mo) ? 'border:2px solid var(--acc)' : ''}">${SB}<h3>${x.i} ${x.n} ${x.mo.includes(mo) ? '<span class="tag n">এখন চলছে</span>' : ''}</h3><div class="mut">${x.m}</div>${Object.entries(x.c).map(([k, v]) => `<p style="margin:8px 0 0"><b>${k}:</b> ${v}</p>`).join('')}</div>`).join('') + '<p class="mut">কোন ফসলে কবে কত সার দেবেন জানতে <a href="#fert">সারের হিসাব</a> দেখুন।</p>'
     : GUIDE[GT].map(r => { const l = r.l || ['উপকরণ', 'তৈরির ধাপ', 'ব্যবহার']; return `<details class="rc"><summary><span class="ri">${r.i}</span><span><b>${r.t}</b><br><small class="mut">${r.w}</small></span></summary><div class="rb">${SB}<h4>${l[0]}</h4><p>${r.m}</p><h4>${l[1]}</h4><ol>${r.s.map(x => `<li>${x}</li>`).join('')}</ol><h4>${l[2]}</h4><p>${r.u}</p><div class="adv">⚠️ ${r.n}</div></div></details>`; }).join('');
@@ -611,265 +669,4 @@ function startNotif() {
   nu.push(onSnapshot(query(col('orders'), f('sellerId', UID)), s => { if (f1) { f1 = false; return; } s.docChanges().forEach(c => { if (c.type === 'added') { const o = c.doc.data(); notify('🛒 নতুন অর্ডার', `${o.buyerName}: ${o.title} (${bn(o.qty)} ${o.mode === 'wholesale' ? 'পাইকারি' : ''})`, '#me'); } }); }, er));
   nu.push(onSnapshot(query(col('orders'), f('buyerId', UID)), s => { if (f2) { f2 = false; return; } s.docChanges().forEach(c => { if (c.type === 'modified') { const o = c.doc.data(); notify('📦 অর্ডারের খবর', `${o.title}: ${ST[o.status]}`, '#me'); } }); }, er));
   nu.push(onSnapshot(query(col('chats'), where('members', 'array-contains', UID)), s => { if (f3) { f3 = false; return; } s.docChanges().forEach(c => { const d = c.doc.data(); if (c.type !== 'removed' && d.lastFrom && d.lastFrom !== UID && !(location.hash === '#chat' && CUR === c.doc.id)) notify('💬 নতুন বার্তা', `${d.names?.[d.lastFrom] || ''}: ${d.last}`, '#chat'); }); }, er));
-  nu.push(onSnapshot(query(col('announcements'), orderBy('at', 'desc'), limit(1)), s => { const d = s.docs[0]; if (!d) return; let seen = ''; try { seen = localStorage.getItem('ann'); } catch { } if (seen !== d.id) { try { localStorage.setItem('ann', d.id); } catch { } notify('📢 ' + d.data().title, (d.data().text || '') + (d.data().link ? ' 🔗' : ''), d.data().link || '#home'); } }, er));
-}
-
-
-/* ---------- সারের হিসাব ---------- */
-function fert() {
-  $('app').innerHTML = `<section class="gh"><h1>🧪 সারের হিসাব</h1><p>ফসল ও জমির পরিমাণ দিন, কবে কোন সার কতটুকু লাগবে অ্যাপ হিসাব করে দেবে।</p></section><div class="card"><label>ফসল</label><select id="fc">${opts(Object.keys(CROPS))}</select><div class="row"><div><label>জমির পরিমাণ</label><input id="fa" type="number" min="0" step="any" value="1"></div><div><label>একক</label><select id="fu"><option>বিঘা</option><option>শতক</option><option>একর</option></select></div></div><div class="row"><button data-a="fcalc">হিসাব করুন</button></div></div><div id="fr"></div>`;
-}
-A.fcalc = () => {
-  const nm = $('fc').value, a = (+$('fa').value || 0) * UN[$('fu').value]; if (!a) return toast('জমির পরিমাণ দিন');
-  const c = CROPS[nm], bg = a / 33, ev = plan(nm, a), SB = '<button class="say sm" data-a="say" aria-label="শুনুন" style="float:right">🔊</button>';
-  $('fr').innerHTML = `<div class="card">${SB}<h3>${esc(nm)}: ${areaTxt(a)} জমির মোট সার</h3>${Object.entries(c.f).map(([k, v]) => `<div class="pr"><span>${FN[k]}</span><b>${kgs(v * bg)}</b></div>`).join('')}${c.note ? `<p class="mut" style="margin:8px 0 0">${c.note}</p>` : ''}</div>
-<div class="card">${SB}<h3>কবে কী করবেন</h3><p class="mut">দিন গোনা হবে বপন বা রোপণের দিন থেকে (০ দিন = জমি তৈরির সময়)</p>${ev.map(e => `<div class="it"><b>${e.day === 0 ? 'শুরুতে (০ দিন)' : bn(e.day) + ' দিনের মাথায়'}</b><div>${esc(evText(e))}</div></div>`).join('')}</div>
-<p class="mut">এটি আনুমানিক সাধারণ নির্দেশিকা। মাটি, জাত ও এলাকাভেদে বদলায়। মাটি পরীক্ষা বা উপজেলা কৃষি অফিসের পরামর্শ নিন। জৈব সার দিলে রাসায়নিক সার কিছুটা কমানো যায়।</p>`;
-};
-
-/* ---------- জরুরি সেবা ---------- */
-function svc() {
-  const L = [['📞', 'কৃষি কল সেন্টার', '১৬১২৩', '16123', 'ফসল, সার, পোকা-রোগ নিয়ে কৃষি বিশেষজ্ঞের পরামর্শ'], ['🐄', 'প্রাণিসম্পদ হেল্পলাইন', '১৬৩৫৮', '16358', 'গবাদিপশু ও হাঁস-মুরগির রোগ ও টিকা'], ['🏛️', 'সরকারি তথ্য ও সেবা', '৩৩৩', '333', 'সরকারি সেবা ও তথ্য'], ['🚨', 'জরুরি সেবা', '৯৯৯', '999', 'পুলিশ, ফায়ার সার্ভিস, অ্যাম্বুলেন্স']];
-  $('app').innerHTML = `<section class="gh"><h1>📞 জরুরি সেবা ও যোগাযোগ</h1><p>এক ট্যাপে কল করুন। উপজেলা কৃষি অফিসে গিয়েও পরামর্শ নিতে পারেন।</p></section>${L.map(x => `<div class="card"><div class="sl"><span class="ri">${x[0]}</span><span><b>${x[1]}</b><br><span class="mut">${x[4]}</span></span><button class="say sm" data-a="say" aria-label="শুনুন">🔊</button></div><a class="btn" style="margin-top:10px" href="tel:${x[3]}">${x[2]} নম্বরে কল করুন</a></div>`).join('')}<div class="card"><h3>🏢 উপজেলা কৃষি অফিস <button class="say sm" data-a="say" aria-label="শুনুন">🔊</button></h3><p>উপজেলা কৃষি কর্মকর্তা ও উপ-সহকারী কৃষি কর্মকর্তা (ব্লক সুপারভাইজার) পরামর্শ ও প্রশিক্ষণ দেন। বীজ-সারের সরকারি সহায়তা ও কৃষি কার্ডের তথ্যও সেখানে পাওয়া যায়।</p></div><p class="mut">নম্বর বদলাতে পারে। কাজ না করলে উপজেলা কৃষি অফিসে জানুন।</p>`;
-}
-
-/* ---------- ভয়েসে শোনা (সব পাতায়) ---------- */
-let SPK = false;
-try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch { }
-function speak(txt) {
-  if (!('speechSynthesis' in window)) return toast('এই ফোনে ভয়েস সমর্থিত নয়');
-  const ss = speechSynthesis, was = SPK, same = speak.last === txt, id = ++speak.id;
-  ss.cancel(); SPK = false; 
-  if (was && same) return;
-  speak.last = txt;
-  const clean = String(txt || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200d]/gu, ' ').replace(/[→•|]/g, ', ').replace(/\s+/g, ' ').trim(); if (!clean) return;
-  const parts = clean.match(/[^।.!?]+[।.!?]?/g) || [clean], chunks = []; let cur = '';
-  parts.forEach(p => { if ((cur + p).length > 170) { if (cur) chunks.push(cur); cur = p; } else cur += p; }); if (cur) chunks.push(cur);
-  const v = ss.getVoices().find(x => /^bn/i.test(x.lang));
-  if (!v && !speak.warned) { speak.warned = 1; toast('বাংলা ভয়েস না পেলে ফোনের Settings → Text-to-speech-এ বাংলা যোগ করুন'); }
-  SPK = true; 
-  const done = () => { if (id === speak.id) { SPK = false;  } };
-  chunks.forEach((c, i) => { const u = new SpeechSynthesisUtterance(c); u.lang = 'bn-BD'; if (v) u.voice = v; u.rate = .95; if (i === chunks.length - 1) { u.onend = done; u.onerror = done; } ss.speak(u); });
-}
-speak.id = 0;
-A.say = (v, b) => speak((b.closest('.it,.card,.pcard,.rc,.hero,.gh') || $('app')).innerText);
-A.sayWx = () => speak(WSAY);
-
-
-/* ---------- ফসল ভিত্তিক হিসাব: খরচ-আয় লিখে রাখুন, শেষে পুরো লাভ-ক্ষতি ---------- */
-const OUTC = ['বীজ/চারা', 'জমি তৈরি/চাষ', 'সার', 'কীটনাশক/ওষুধ', 'সেচ', 'শ্রমিক', 'ফসল তোলা/মাড়াই', 'পরিবহন', 'অন্যান্য খরচ'], INCC = ['ফসল বিক্রি', 'উপজাত বিক্রি (খড়, লতা ইত্যাদি)', 'অন্যান্য আয়'];
-let PROJ = null;
-const pcol = id => col('users', UID, 'projects', id, 'entries');
-const sumBy = (E, t) => E.filter(e => e.type === t).reduce((a, e) => a + e.amount, 0);
-const projEntries = async id => (await getDocs(pcol(id))).docs.map(d => ({ id: d.id, ...d.data() }));
-const clr = v => v >= 0 ? 'var(--pri)' : 'var(--red)';
-async function farm() {
-  if (PROJ) return projView();
-  $('app').innerHTML = `<section class="gh"><div class="m">নাম রেখে খরচ-আয় লিখুন</div><h1>📊 ফসলের হিসাব</h1><p>প্রতিটি ফসলের জন্য আলাদা খাতা খুলুন। যেদিন যা খরচ হবে সেই খাতায় লিখে রাখুন, ফসল শেষে পুরো লাভ-ক্ষতি দেখুন।</p></section>
-<div class="card"><h3>নতুন ফসলের খাতা</h3><label>খাতার নাম</label><input id="pn" placeholder="যেমন: আমন ২০২৬ – উত্তর মাঠ"><label>কী ফসল</label><select id="pc2">${opts(Object.keys(CROPS).concat('অন্যান্য'))}</select><div class="row"><div><label>জমি</label><input id="pa" type="number" min="0" step="any" value="1"></div><div><label>একক</label><select id="pu2"><option>বিঘা</option><option>শতক</option><option>একর</option></select></div></div><label>শুরুর তারিখ</label><input id="ps2" type="date"><div class="row"><button data-a="pnew">খাতা খুলুন</button></div></div><div id="pl"><div class="sk" style="height:110px"></div></div>`;
-  $('ps2').value = today();
-  const L = await Promise.all((await getDocs(col('users', UID, 'projects'))).docs.map(async d => ({ id: d.id, ...d.data(), E: await projEntries(d.id) })));
-  const card = p => { const o = sumBy(p.E, 'out'), i = sumBy(p.E, 'in'), pf = i - o; return `<div class="card" data-a="popen" data-v="${p.id}" style="cursor:pointer"><div class="row" style="justify-content:space-between;align-items:center;margin:0"><div style="flex:3"><b>${esc(p.name)}</b><div class="mut">${esc(p.crop)} • ${areaTxt(p.area)} • ${p.status === 'done' ? '🏁 শেষ' : '⏳ চলছে'}</div></div><div style="flex:2;text-align:right"><div class="mut">খরচ ৳${bn(o)} • আয় ৳${bn(i)}</div><b style="color:${clr(pf)}">${pf >= 0 ? 'লাভ' : 'ক্ষতি'} ৳${bn(Math.abs(pf))}</b></div></div></div>`; };
-  const open = L.filter(p => p.status !== 'done'), done = L.filter(p => p.status === 'done');
-  const rank = done.map(p => ({ n: p.name, v: (sumBy(p.E, 'in') - sumBy(p.E, 'out')) / (p.area / 33) })).sort((a, b) => b.v - a.v);
-  $('pl').innerHTML = (open.length ? `<h3 style="margin:14px 2px 8px">⏳ চলমান ফসল</h3>${open.map(card).join('')}` : '') + (done.length ? `<h3 style="margin:14px 2px 8px">🏁 শেষ হওয়া ফসল</h3>${done.map(card).join('')}<div class="card"><h3>কোন ফসলে বিঘা প্রতি কত লাভ</h3>${rank.map(x => `<div class="pr"><span>${esc(x.n)}</span><b style="color:${clr(x.v)}">${x.v >= 0 ? '' : '−'}৳${bn(Math.round(Math.abs(x.v)))}</b></div>`).join('')}</div>` : '') || '<p class="mut" style="margin:14px 2px">এখনো কোনো খাতা খোলা হয়নি।</p>';
-}
-A.pnew = async () => {
-  const name = $('pn').value.trim(); if (!name) return toast('খাতার একটি নাম দিন');
-  const r = await addDoc(col('users', UID, 'projects'), { name: name.slice(0, 80), crop: $('pc2').value, area: (+$('pa').value || 1) * UN[$('pu2').value], start: $('ps2').value || today(), status: 'open', createdAt: serverTimestamp() });
-  PROJ = r.id; farm();
-};
-A.popen = id => { PROJ = id; farm(); };
-A.pback = () => { PROJ = null; farm(); };
-async function projView() {
-  const sn = await getDoc(doc(db, 'users', UID, 'projects', PROJ)); if (!sn.exists()) { PROJ = null; return farm(); }
-  const p = { id: PROJ, ...sn.data() }, E = (await projEntries(PROJ)).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-  const out = sumBy(E, 'out'), inc = sumBy(E, 'in'), pf = inc - out, done = p.status === 'done', bg = p.area / 33, cats = {};
-  E.filter(e => e.type === 'out').forEach(e => cats[e.cat] = (cats[e.cat] || 0) + e.amount);
-  const days = Math.max(1, Math.floor(((p.endedAt ? new Date(p.endedAt) : new Date()) - new Date(p.start)) / 864e5)), SB = '<button class="say sm" data-a="say" aria-label="শুনুন" style="float:right">🔊</button>';
-  const brk = Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([k, v]) => { const pc = Math.round(v * 100 / out); return `<div class="pr" style="border:0;padding-bottom:0"><span>${esc(k)}</span><b>৳${bn(v)} (${bn(pc)}%)</b></div><div class="bar"><i style="width:${pc}%"></i></div>`; }).join('');
-  const rep2 = done ? `<div class="card">${SB}<h3>🏁 ফসলের পুরো হিসাব</h3>
-<div class="pr"><span>সময়কাল</span><b>${bn(days)} দিন</b></div><div class="pr"><span>মোট ফলন</span><b>${p.yield ? bn(p.yield) + ' ' + esc(p.yieldUnit) : 'দেওয়া হয়নি'}</b></div><div class="pr"><span>মোট খরচ</span><b>৳${bn(out)}</b></div><div class="pr"><span>মোট আয়</span><b>৳${bn(inc)}</b></div>
-<div class="pr"><span>${pf >= 0 ? 'নিট লাভ' : 'নিট ক্ষতি'}</span><b style="color:${clr(pf)}">৳${bn(Math.abs(pf))}</b></div><div class="pr"><span>বিঘা প্রতি ${pf >= 0 ? 'লাভ' : 'ক্ষতি'}</span><b style="color:${clr(pf)}">৳${bn(Math.round(Math.abs(pf) / bg))}</b></div>${p.yield ? `<div class="pr"><span>প্রতি ${esc(p.yieldUnit)} ফলনে খরচ</span><b>৳${bn(Math.round(out / p.yield))}</b></div>` : ''}${out ? `<h4 style="margin:14px 0 6px">কোন খাতে কত খরচ</h4>${brk}` : ''}
-<div class="row"><button data-a="pshare">শেয়ার করুন</button><button class="alt" data-a="preopen">আবার চালু করুন</button></div></div>`
-    : `<div class="card"><h3>আজকের খরচ বা আয় লিখুন</h3><div class="row"><select id="et"><option value="out">খরচ ➖</option><option value="in">আয় ➕</option></select><select id="ec">${opts(OUTC)}</select></div><div class="row"><input id="ea" type="number" min="0" step="any" placeholder="টাকা ৳"><input id="ed" type="date"></div><div class="row"><input id="en" placeholder="বিবরণ (ঐচ্ছিক, যেমন: ২ বস্তা ইউরিয়া)"></div><div class="row"><button data-a="eadd">খাতায় লিখুন</button></div></div>${out ? `<div class="card"><h3>কোন খাতে কত খরচ</h3>${brk}</div>` : ''}`;
-  $('app').innerHTML = `<button class="alt sm" data-a="pback">← সব খাতা</button><section class="gh" style="margin-top:10px"><div class="m">${esc(p.crop)} • ${areaTxt(p.area)} • ${bn(days)} দিন${done ? ' • 🏁 শেষ' : ''}</div><h1 style="font-size:23px">${esc(p.name)}</h1><div class="sum" style="margin-top:12px;color:var(--tx)"><div>খরচ<b>৳${bn(out)}</b></div><div>আয়<b>৳${bn(inc)}</b></div><div>${pf >= 0 ? 'লাভ' : 'ক্ষতি'}<b style="color:${clr(pf)}">৳${bn(Math.abs(pf))}</b></div></div></section>${rep2}
-<div class="card"><h3>সব হিসাব (${bn(E.length)}টি)</h3>${E.map(e => `<div class="it"><b style="color:${e.type === 'in' ? 'var(--pri)' : 'var(--red)'}">${e.type === 'in' ? '➕' : '➖'} ৳${bn(e.amount)}</b> ${esc(e.cat)}${e.note ? ' • ' + esc(e.note) : ''} <span class="mut">• ${bn(e.date || '')}</span>${done ? '' : ` <button class="sm del" data-a="edel" data-v="${e.id}">মুছুন</button>`}</div>`).join('') || '<p class="mut">এখনো কিছু লেখা হয়নি।</p>'}</div>
-${done ? '' : '<div class="card"><h3>ফসল কাটা বা বিক্রি শেষ?</h3><p class="mut">মোট ফলন লিখলে পুরো লাভ-ক্ষতির হিসাব পাবেন।</p><button data-a="pfin" style="width:100%">🏁 ফসল শেষ করুন</button></div>'}
-<button class="del sm" data-a="pdelp" style="margin:6px 0 20px">এই খাতা মুছুন</button>`;
-  if (!done) { $('ed').value = today(); $('et').onchange = () => $('ec').innerHTML = opts($('et').value === 'out' ? OUTC : INCC); }
-}
-A.eadd = async () => { const a = +$('ea').value; if (!a || a < 0) return toast('টাকার পরিমাণ দিন'); await addDoc(pcol(PROJ), { type: $('et').value, cat: $('ec').value, note: $('en').value.trim().slice(0, 100), amount: a, date: $('ed').value || today(), createdAt: serverTimestamp() }); projView(); };
-A.edel = async id => { await deleteDoc(doc(pcol(PROJ), id)); projView(); };
-A.pfin = () => modal(`<h3>🏁 ফসল শেষ</h3><label>মোট ফলন</label><div class="row"><input id="fy" type="number" min="0" step="any" placeholder="যেমন: ২৫"><select id="fyu"><option>মণ</option><option>কেজি</option><option>টন</option></select></div><p class="mut">না জানলে ফাঁকা রাখুন।</p><div class="row"><button data-a="pfin2">হিসাব সম্পূর্ণ করুন</button><button class="alt" data-a="mc">বাতিল</button></div>`);
-A.pfin2 = async () => { await updateDoc(doc(db, 'users', UID, 'projects', PROJ), { status: 'done', yield: +$('fy').value || 0, yieldUnit: $('fyu').value, endedAt: today() }); modal(''); projView(); };
-A.preopen = async () => { await updateDoc(doc(db, 'users', UID, 'projects', PROJ), { status: 'open', endedAt: '' }); projView(); };
-A.pdelp = async () => { if (!confirm('এই খাতা ও এর সব হিসাব মুছে ফেলবেন?')) return; for (const e of await projEntries(PROJ)) await deleteDoc(doc(pcol(PROJ), e.id)); await deleteDoc(doc(db, 'users', UID, 'projects', PROJ)); PROJ = null; farm(); };
-A.pshare = async () => {
-  const sn = await getDoc(doc(db, 'users', UID, 'projects', PROJ)), p = sn.data(), E = await projEntries(PROJ), o = sumBy(E, 'out'), i = sumBy(E, 'in'), pf = i - o;
-  const t = `${p.name} (${p.crop}, ${areaTxt(p.area)})\nখরচ ৳${o}, আয় ৳${i}, ${pf >= 0 ? 'লাভ' : 'ক্ষতি'} ৳${Math.abs(pf)}${p.yield ? `\nফলন ${p.yield} ${p.yieldUnit}, প্রতি ${p.yieldUnit} খরচ ৳${Math.round(o / p.yield)}` : ''}\n— মাঠের হাট`;
-  if (navigator.share) { try { await navigator.share({ text: t }); } catch { } } else { try { await navigator.clipboard.writeText(t); toast('কপি হয়েছে'); } catch { } }
-};
-
-
-/* ---------- পাসওয়ার্ড বদল ও উদ্ধারের ইমেইল ---------- */
-function secCard() {
-  const em = (auth.currentUser && auth.currentUser.email) || '', old = em.endsWith('@mathar.app'), al = !old && /\+\d{11}@/.test(em);
-  const info = old ? 'শুধু মোবাইল নম্বর দিয়ে খোলা পুরনো অ্যাকাউন্ট। পাসওয়ার্ড ভুললে অ্যাডমিন রিসেট করতে পারবেন না, তাই নিচে উদ্ধারের ইমেইল যোগ করে রাখুন।' : al ? 'পাসওয়ার্ড ভুলে গেলে লগইন পাতায় "পাসওয়ার্ড ভুলে গেছেন?" চেপে হোয়াটসঅ্যাপ নম্বর দিয়ে আবেদন করুন, অ্যাডমিন নতুন পাসওয়ার্ড পাঠাবেন।' : 'পাসওয়ার্ড ভুললে ' + esc(em) + ' ইমেইলে লিংক পাবেন।';
-  return `<div class="card"><h3>🔐 নিরাপত্তা</h3><p class="mut">${info}</p><label>বর্তমান পাসওয়ার্ড</label><input id="po" type="password"><label>নতুন পাসওয়ার্ড</label><input id="pn2" type="password" placeholder="৬+ অক্ষর"><div class="row"><button data-a="cpw">পাসওয়ার্ড বদলান</button></div>${old ? `<label style="margin-top:18px">পাসওয়ার্ড উদ্ধারের ইমেইল যোগ করুন</label><input id="pe" type="email" placeholder="আপনার ইমেইল"><input id="po2" type="password" placeholder="বর্তমান পাসওয়ার্ড"><div class="row"><button class="alt" data-a="aem">ইমেইল যোগ করুন</button></div>` : ''}</div>`;
-}
-const reauth = pw => reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, pw));
-const authErr = e => e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' ? 'বর্তমান পাসওয়ার্ড ভুল' : e.code === 'auth/too-many-requests' ? 'অনেকবার ভুল হয়েছে, একটু পরে চেষ্টা করুন' : 'হয়নি, আবার চেষ্টা করুন';
-A.cpw = async () => { const n = $('pn2').value; if (n.length < 6) return toast('নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষর'); try { await reauth($('po').value); await updatePassword(auth.currentUser, n); $('po').value = $('pn2').value = ''; toast('পাসওয়ার্ড বদলেছে ✅'); } catch (e) { toast(authErr(e)); } };
-A.aem = async () => { const e = $('pe').value.trim().toLowerCase(); if (!okMail(e)) return toast('সঠিক ইমেইল দিন'); try { await reauth($('po2').value); await verifyBeforeUpdateEmail(auth.currentUser, e); toast('ইমেইলে একটি লিংক গেছে। সেটি চাপলে ইমেইল যুক্ত হবে, এরপর ইমেইল দিয়ে লগইন করবেন'); } catch (x) { toast(authErr(x)); } };
-
-
-/* ---------- ফসলের রোগ শনাক্ত ---------- */
-// k = ওষুধ: [নাম, প্রতি লিটার পানিতে পরিমাণ, একক (g বা ml), কখন/কতবার]। মাত্রা সাধারণ নির্দেশিকা, প্যাকেটের লেবেল ও কৃষি অফিসের পরামর্শ আগে।
-const DIS = [
-{ id: 'blast', c: 'ধান', n: 'ধানের ব্লাস্ট রোগ', ai: 'rice blast: eye-shaped grey spots with brown border on leaves, neck rot', s: 'পাতায় চোখের মতো দাগ (মাঝখান ধূসর, কিনারা বাদামি); শীষের গোড়া কালো হয়ে শীষ ভেঙে পড়ে', o: ['জমিতে অতিরিক্ত ইউরিয়া দেবেন না, পটাশ সার ঠিক মাত্রায় দিন', 'পরের মৌসুমে রোগমুক্ত বীজ ও প্রতিরোধী জাত ব্যবহার করুন'], k: [['ট্রাইসাইক্লাজোল (৭৫ ডব্লিউপি)', 0.6, 'g', 'রোগ দেখা দিলে স্প্রে করুন, দরকার হলে ১০-১২ দিন পর আবার']] },
-{ id: 'sheath', c: 'ধান', n: 'ধানের খোলপোড়া রোগ', ai: 'rice sheath blight: oval grey-green lesions on leaf sheath near water level, snake-skin pattern', s: 'গোড়ার দিকে পাতার খোলে ডিম্বাকার ধূসর-সবুজ দাগ, পরে বড় হয়ে সাপের চামড়ার মতো দেখায়', o: ['ঘন করে চারা লাগাবেন না, আগাছা পরিষ্কার রাখুন', 'ইউরিয়া কমিয়ে পটাশ দিন', 'সারি ফাঁক করে বাতাস চলাচলের ব্যবস্থা করুন'], k: [['হেক্সাকোনাজোল (৫ ইসি)', 2, 'ml', '১০-১২ দিন পর পর ২ বার'], ['প্রোপিকোনাজোল (২৫ ইসি)', 1, 'ml', 'বিকল্প হিসেবে, ১০-১২ দিন পর পর ২ বার']] },
-{ id: 'bph', c: 'ধান', n: 'ধানের বাদামি গাছফড়িং', ai: 'rice brown planthopper: small brown insects at plant base, hopperburn patches drying', s: 'গাছের গোড়ায় ছোট বাদামি পোকা; ক্ষেতের কিছু অংশ গোল হয়ে পুড়ে যাওয়ার মতো শুকিয়ে যায়', o: ['জমির পানি ২-৩ দিন শুকিয়ে ফেলুন', 'অতিরিক্ত ইউরিয়া বন্ধ রাখুন', 'কয়েক সারি পর পর ফাঁক রাখুন, যাতে বাতাস ঢোকে'], k: [['ইমিডাক্লোপ্রিড (২০ এসএল)', 0.5, 'ml', 'গাছের গোড়া লক্ষ্য করে সকালে বা বিকেলে স্প্রে করুন']], t: 'ফড়িং বেশি হলে দেরি না করে উপজেলা কৃষি অফিসে জানান।' },
-{ id: 'zinc', c: 'ধান', n: 'ধানে জিংকের অভাব (খয়রা রোগ)', ai: 'rice zinc deficiency khaira: rusty brown spots on young leaves, stunted plants', s: 'রোপণের ১-২ সপ্তাহ পর পাতায় মরিচার মতো বাদামি ছিটা দাগ, গাছ খাটো ও দুর্বল', o: ['রোগ নয়, সারের অভাব। জিংক সার দিলে সেরে যায়'], k: [['জিংক সালফেট (সাথে প্রতি লিটারে ২.৫ গ্রাম চুন)', 5, 'g', '৭ দিন পর পর ২ বার পাতায় স্প্রে']], x: 'অথবা জমিতে বিঘা প্রতি প্রায় ১.৩ কেজি জিংক সালফেট ছিটান।' },
-{ id: 'lateblight', c: 'আলু, টমেটো', n: 'নাবী ধসা রোগ', ai: 'potato or tomato late blight: water-soaked dark grey-black blotches on leaves, white mold underneath', s: 'পাতায় জলে ভেজা ধূসর-কালো দাগ; কুয়াশা-মেঘলায় দ্রুত ছড়ায়, পাতার নিচে সাদা ছত্রাক', o: ['আক্রান্ত পাতা ও গাছ তুলে মাটিতে পুঁতে ফেলুন', 'মেঘলা-কুয়াশার আবহাওয়ায় রোগ আসার আগেই স্প্রে করুন', 'আলু তোলার ১৫ দিন আগে লতা কেটে দিন'], k: [['ম্যানকোজেব (৭৫ ডব্লিউপি): রোগ আসার আগে', 2.5, 'g', '৭ দিন পর পর'], ['মেটালাক্সিল+ম্যানকোজেব (৬৮ ডব্লিউপি): রোগ দেখা দিলে', 2.5, 'g', '৭-১০ দিন পর পর, সর্বোচ্চ ২-৩ বার']] },
-{ id: 'wilt', c: 'টমেটো, বেগুন, মরিচ', n: 'ঢলে পড়া রোগ (ব্যাকটেরিয়াল উইল্ট)', ai: 'bacterial wilt: whole plant suddenly wilts while leaves still green, stem cut shows brown vascular tissue', s: 'গাছ হঠাৎ সবুজ থাকা অবস্থায়ই ঢলে পড়ে; গোড়া কেটে পানিতে ধরলে ঘোলা সুতার মতো রস বের হয়', o: ['আক্রান্ত গাছ শিকড়সহ তুলে পুড়িয়ে বা পুঁতে ফেলুন', 'সেচের পানি এক জমি থেকে অন্য জমিতে যেতে দেবেন না', 'পরের ২-৩ বছর ধান বা অন্য ফসল করুন; কলমের চারা বা প্রতিরোধী জাত ব্যবহার করুন'], k: [], t: 'এই রোগের কার্যকর ওষুধ নেই, প্রতিরোধই একমাত্র উপায়।' },
-{ id: 'powdery', c: 'শসা, টমেটো, শিম, কুমড়া', n: 'সাদা গুঁড়া রোগ (পাউডারি মিলডিউ)', ai: 'powdery mildew: white powdery coating on leaf surface', s: 'পাতা ও কাণ্ডে সাদা গুঁড়ার মতো আস্তরণ', o: ['আক্রান্ত পাতা সরান', 'ঘন করে লাগাবেন না, রোদ-বাতাস চলাচল রাখুন'], k: [['সালফার (৮০ ডব্লিউপি)', 2.5, 'g', '৭-১০ দিন পর পর']], t: 'খুব গরমে (৩২° সেলসিয়াসের বেশি) সালফার স্প্রে করবেন না, পাতা পুড়তে পারে।' },
-{ id: 'downy', c: 'শসা, লাউ, কুমড়া', n: 'ডাউনি মিলডিউ', ai: 'downy mildew of cucurbits: angular yellow patches on upper leaf surface, purple-grey mold underneath', s: 'পাতার ওপরে কোণাকৃতি হলুদ দাগ, নিচে বেগুনি-ধূসর ছত্রাক; পাতা শুকিয়ে যায়', o: ['আক্রান্ত পাতা সরিয়ে ফেলুন', 'মাচায় লতা তুলে দিন, মাটিতে ছড়াতে দেবেন না'], k: [['ম্যানকোজেব (৭৫ ডব্লিউপি)', 2.5, 'g', '৭ দিন পর পর'], ['মেটালাক্সিল+ম্যানকোজেব (৬৮ ডব্লিউপি)', 2.5, 'g', 'রোগ বেশি হলে, সর্বোচ্চ ২ বার']] },
-{ id: 'borer', c: 'বেগুন', n: 'বেগুনের ডগা ও ফল ছিদ্রকারী পোকা', ai: 'brinjal shoot and fruit borer: wilted drooping shoot tips, holes in fruit with frass', s: 'ডগা ঢলে পড়ে শুকিয়ে যায়; ফলে ছিদ্র ও ভেতরে পোকা ও মল', o: ['আক্রান্ত ডগা ও ফল কেটে মাটিতে পুঁতে ফেলুন', 'ফেরোমন ফাঁদ লাগান (কৃষি অফিস বা দোকান থেকে)', 'ফল নিয়মিত তুলুন, পচা ফল জমিতে ফেলে রাখবেন না'], k: [['সাইপারমেথ্রিন (১০ ইসি)', 1, 'ml', '৭-১০ দিন পর পর; স্প্রের পর অন্তত ৭ দিন ফল তুলবেন না']] },
-{ id: 'aphid', c: 'সরিষা, সবজি', n: 'জাব পোকা', ai: 'aphids: dense colonies of tiny green or black insects on shoot tips and underside of leaves, curled leaves, sticky honeydew', s: 'কচি ডগা ও পাতার নিচে ছোট সবুজ বা কালো পোকার ঝাঁক; পাতা কুঁকড়ে যায়, আঠালো রস', o: ['সাবান-পানি স্প্রে (১ লিটারে ১ চা-চামচ তরল সাবান)', 'নিমপাতার নির্যাস স্প্রে', 'হলুদ আঠালো ফাঁদ লাগান'], k: [['ইমিডাক্লোপ্রিড (২০ এসএল)', 0.5, 'ml', 'দরকার হলে ১ বার'], ['ম্যালাথিয়ন (৫৭ ইসি)', 2, 'ml', 'স্প্রের পর ৭ দিন ফল-সবজি তুলবেন না']] },
-{ id: 'whitefly', c: 'মরিচ, টমেটো, ঢেঁড়স', n: 'সাদা মাছি ও পাতা কোঁকড়ানো ভাইরাস', ai: 'whitefly and leaf curl virus: leaves curled upward, yellow veins, stunted plant, tiny white flies under leaves', s: 'পাতা কুঁকড়ে ওপরে বা নিচে মোড়ানো, শিরা হলুদ, গাছ খর্ব; পাতার নিচে ছোট সাদা মাছি', o: ['আক্রান্ত গাছ তুলে ফেলুন (ভাইরাসের চিকিৎসা নেই)', 'হলুদ আঠালো ফাঁদ লাগান', 'বীজতলা নেট দিয়ে ঘিরে চারা তৈরি করুন'], k: [['থায়ামেথোক্সাম (২৫ ডব্লিউজি)', 0.2, 'g', 'মাছি দমনে; ১০ দিন পর আবার। এতে ভাইরাস সারে না, ছড়ানো কমে']] },
-{ id: 'alternaria', c: 'সরিষা, পেঁয়াজ', n: 'পাতার কালো দাগ (আলটারনারিয়া ও পার্পল ব্লচ)', ai: 'alternaria leaf spot of mustard or purple blotch of onion: concentric ring brown-black spots on leaves', s: 'পাতায় চাকার মতো বলয়যুক্ত বাদামি-কালো দাগ; পেঁয়াজে বেগুনি-বাদামি দাগ', o: ['রোগমুক্ত বীজ ব্যবহার করুন', 'আক্রান্ত পাতা সরান', 'অতিরিক্ত সেচ ও ঘন চারা এড়ান'], k: [['ম্যানকোজেব (৭৫ ডব্লিউপি)', 2.5, 'g', '১০ দিন পর পর ২-৩ বার']] },
-{ id: 'wheatrust', c: 'গম', n: 'গমের পাতার মরিচা রোগ', ai: 'wheat leaf rust: orange-brown powdery pustules on leaves', s: 'পাতায় মরিচার মতো কমলা-বাদামি গুঁড়া ফোসকা', o: ['প্রতিরোধী জাত লাগান, দেরিতে বপন এড়ান'], k: [['প্রোপিকোনাজোল (২৫ ইসি)', 1, 'ml', 'রোগ দেখা দিলে; দরকারে ১৫ দিন পর আবার']] },
-{ id: 'mango', c: 'আম', n: 'আমের অ্যানথ্রাকনোজ', ai: 'mango anthracnose: black spots on leaves, flowers and fruits, flower drop', s: 'পাতা, মুকুল ও ফলে কালো দাগ; মুকুল ঝরে যায়', o: ['ঝরা পাতা ও মরা ডাল পরিষ্কার করুন', 'ডাল ছাঁটাই করে বাতাস চলাচল বাড়ান'], k: [['কার্বেন্ডাজিম (৫০ ডব্লিউপি)', 1, 'g', 'মুকুল আসার আগে ও পরে ১৫ দিন পর পর'], ['কপার অক্সিক্লোরাইড (৫০ ডব্লিউপি)', 3, 'g', 'বিকল্প হিসেবে']] },
-{ id: 'damping', c: 'সব সবজির বীজতলা', n: 'চারা পচা (ড্যাম্পিং অফ)', ai: 'damping off in seedbed: seedlings rot at soil level, collapse and die', s: 'বীজতলায় চারার গোড়া পচে মাটির কাছে নুয়ে মরে যায়', o: ['বীজতলা উঁচু করে বানান, পানি জমতে দেবেন না', 'ঘন করে বীজ বুনবেন না', 'মরা চারা তুলে ফেলুন'], k: [['কার্বেন্ডাজিম (৫০ ডব্লিউপি): গোড়ায় ঢালার জন্য', 1, 'g', '১ বার']], x: 'বীজ শোধন: প্রতি কেজি বীজে ২ গ্রাম কার্বেন্ডাজিম মিশিয়ে বুনুন।' },
-{ id: 'nitrogen', c: 'সব ফসল', n: 'নাইট্রোজেনের অভাবে পাতা হলুদ', ai: 'nitrogen deficiency: older lower leaves turn uniformly pale yellow, weak growth', s: 'নিচের পুরনো পাতা আগে ফ্যাকাশে হলুদ হয়ে ওপরে ছড়ায়, গাছ দুর্বল', o: ['কম্পোস্ট বা জৈব সার দিন', 'পানি জমে থাকলে নিষ্কাশন করুন'], k: [], x: 'ইউরিয়া: বিঘা প্রতি ৫-৭ কেজি সেচের সাথে বা বৃষ্টির পর ছিটান। অতিরিক্ত দেবেন না।' }];
-const SAFE = '<div class="adv">⚠️ ওষুধের নিয়ম: আগে জৈব ব্যবস্থা নিন। প্যাকেটের লেবেল পড়ুন। গ্লাভস ও মাস্ক পরুন। সকাল বা বিকেলে, বাতাসের অনুকূলে স্প্রে করুন, বৃষ্টির আগে নয়। ফল-সবজি তোলার আগে অন্তত ৭ দিন অপেক্ষা করুন। মাত্রা নিজে বাড়াবেন না। খালি প্যাকেট মাটিতে পুঁতুন, শিশু ও পশু থেকে দূরে রাখুন। নিশ্চিত না হলে উপজেলা কৃষি অফিস বা ১৬১২৩ নম্বরে জানুন।</div>';
-const fmtQ = (v, u) => bn(Math.round(v * 10) / 10) + (u === 'g' ? ' গ্রাম' : ' মিলি');
-function disBody(d) {
-  return `<p><b>লক্ষণ:</b> ${d.s}</p>${d.o.length ? `<h4>প্রথমে যা করবেন</h4><ul>${d.o.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${d.k.length ? `<h4>ওষুধ ও মাত্রা</h4>${d.k.map(c => `<div class="it"><b>${c[0]}</b><div>প্রতি ১ লিটার পানিতে <b>${fmtQ(c[1], c[2])}</b></div><div>১৬ লিটারের স্প্রে মেশিনে (১ ট্যাংক) <b>${fmtQ(c[1] * 16, c[2])}</b></div><div class="mut">${c[3]}</div></div>`).join('')}` : ''}${d.x ? `<div class="it">${d.x}</div>` : ''}${d.t ? `<p class="mut">${d.t}</p>` : ''}${SAFE}`;
-}
-let AI = null, DIMG = '', DCROP = '', DPART = '';
-const toData = (file, mx = 640, q = .72) => new Promise((res, rej) => { const i = new Image(); i.onload = () => { const k = Math.min(1, mx / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q)); }; i.onerror = rej; i.src = URL.createObjectURL(file); });
-const aiLeft = () => { try { return 6 - (+localStorage.getItem('dx' + today()) || 0); } catch { return 6; } };
-const DCROPS = ['ধান', 'গম', 'ভুট্টা', 'আলু', 'টমেটো', 'বেগুন', 'মরিচ', 'পেঁয়াজ', 'ফুলকপি', 'বাঁধাকপি', 'সরিষা', 'লাউ', 'শসা', 'ঝিঙা', 'শিম', 'ঢেঁড়স', 'মিষ্টিকুমড়া', 'পেঁপে', 'কলা', 'লেবু', 'আম', 'পাট', 'অন্য ফসল'];
-const DEN = { 'ধান': 'rice', 'গম': 'wheat', 'ভুট্টা': 'maize', 'আলু': 'potato', 'টমেটো': 'tomato', 'বেগুন': 'brinjal/eggplant', 'মরিচ': 'chilli', 'পেঁয়াজ': 'onion', 'ফুলকপি': 'cauliflower', 'বাঁধাকপি': 'cabbage', 'সরিষা': 'mustard', 'লাউ': 'bottle gourd', 'শসা': 'cucumber', 'ঝিঙা': 'ridge gourd', 'শিম': 'hyacinth bean', 'ঢেঁড়স': 'okra', 'মিষ্টিকুমড়া': 'sweet pumpkin', 'পেঁপে': 'papaya', 'কলা': 'banana', 'লেবু': 'lemon/lime', 'আম': 'mango', 'পাট': 'jute' };
-const DPARTS = ['পাতা', 'ফল/সবজি', 'কাণ্ড/ডাল', 'ফুল/শীষ', 'শিকড়/গোড়া', 'পুরো গাছ'];
-const GMODELS = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
-// কোনো মডেল না পেলে বা সীমা শেষ হলে পরের মডেলে চেষ্টা করে
-async function callGemini(parts) {
-  let fav = ''; try { fav = localStorage.getItem('gm') || ''; } catch { }
-  const cands = [...new Set([fav, AI.model, ...(AI.models || []), ...GMODELS].filter(Boolean))].slice(0, 5); let last = null;
-  // প্রতি মডেলে আগে "চিন্তা বন্ধ" দিয়ে (দ্রুত ও খালি উত্তর এড়াতে), না চললে সাধারণভাবে চেষ্টা
-  outer: for (const m of cands) {
-    for (const quick of [true, false]) {
-      let r, j; const gc = { responseMimeType: 'application/json', temperature: 0.2, maxOutputTokens: quick ? 2048 : 6000 }; if (quick) gc.thinkingConfig = { thinkingBudget: 0 };
-      try {
-        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': AI.key }, body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: gc }) });
-        j = await r.json().catch(() => ({}));
-      } catch (e) { last = { code: 'net', msg: String(e.message || e) }; break outer; }
-      if (r.ok) { const t = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join(''); if (t.trim()) return { text: t, model: m }; last = { code: 'empty', msg: 'খালি উত্তর' }; continue; }
-      const msg = (j.error && j.error.message) || ''; last = { code: r.status, msg };
-      if (r.status === 400 && quick && /think/i.test(msg)) continue;
-      if (r.status === 401 || r.status === 403 || (r.status === 400 && /API key/i.test(msg))) break outer;
-      break;
-    }
-  }
-  throw last || { code: 'err', msg: '' };
-}
-const dprompt = (crop, en, part, note) => `You are an expert plant pathologist in the style of Bangladesh Department of Agricultural Extension. A farmer in Bangladesh sent a photo of ${crop}${en ? ' (' + en + ')' : ''}${part ? ', affected part: ' + part : ''}. ${note ? 'Farmer note: ' + note + '. ' : ''}
-Diagnose the most likely disease, pest damage or nutrient problem visible in the photo FOR THIS CROP. If the photo does not show this crop/plant or is too unclear, set "ok":false and explain in "reason". If the plant looks healthy set "healthy":true.
-Write ALL text values in simple Bengali (Bangla script). Recommend only pesticides commonly sold in Bangladesh and name the ACTIVE INGREDIENT, not a brand. Give conservative label-range doses; if you are not sure of a dose write "প্যাকেটের গায়ের মাত্রা অনুযায়ী". Never suggest a higher dose than the label. Prefer cultural and organic steps first.
-Return ONLY JSON: {"ok":true,"healthy":false,"disease":"রোগ/সমস্যার বাংলা নাম","english":"English name","type":"ছত্রাক|ব্যাকটেরিয়া|ভাইরাস|পোকা|পুষ্টির ঘাটতি|অন্যান্য","confidence":0-100,"symptoms":"ছবিতে যা দেখা যাচ্ছে","cause":"কেন হয় ও কীভাবে ছড়ায়","steps":["এখনই যা করবেন"],"medicines":[{"name":"সক্রিয় উপাদান (বাংলা ও ইংরেজি)","kind":"ছত্রাকনাশক বা কীটনাশক ইত্যাদি","dose":"প্রতি ১ লিটার পানিতে কত গ্রাম বা মিলি","tank":"১৬ লিটারের ১ ট্যাংকে কত","repeat":"কত দিন পর পর, সর্বোচ্চ কতবার"}],"organic":["জৈব বা ঘরোয়া ব্যবস্থা"],"prevention":["প্রতিরোধ"],"safety":["সতর্কতা"],"other":["অন্য সম্ভাব্য সমস্যা"],"expert":false,"reason":""}`;
-const parseJ = t => { t = String(t).replace(/```json|```/g, '').trim(); try { return JSON.parse(t); } catch { const m = t.match(/\{[\s\S]*\}/); if (m) { try { return JSON.parse(m[0]); } catch { } } return null; } };
-const forCrop = c => DIS.filter(d => d.c.includes(c === 'মিষ্টিকুমড়া' ? 'কুমড়া' : c) || /সব/.test(d.c));
-function doctor() {
-  DIMG = ''; DCROP = ''; DPART = ''; const g = !(UID && ME);
-  $('app').innerHTML = `<section class="gh"><div class="m">ছবি দিন, কয়েক সেকেন্ডে জানুন</div><h1>🔬 ফসলের রোগ শনাক্ত</h1><p>আগে ফসল বাছুন, তারপর ছবি দিন। AI রোগের নাম আর কোন ওষুধ কতটুকু লাগবে বাংলায় বলে দেবে।</p></section>
-<div class="card"><h3>১. কোন ফসলের রোগ?</h3><div class="chips wrap" id="dcs">${DCROPS.map(c => `<button class="chip" data-a="dcrop" data-v="${c}">${c}</button>`).join('')}</div><input id="dco" placeholder="ফসলের নাম লিখুন" hidden>
-<h3 style="margin-top:16px">২. কোন অংশে সমস্যা? <small class="mut">(ঐচ্ছিক)</small></h3><div class="chips wrap" id="dps">${DPARTS.map(c => `<button class="chip" data-a="dpart" data-v="${c}">${c}</button>`).join('')}</div>
-<h3 style="margin-top:16px">৩. ছবি দিন</h3><p class="mut" id="dh">আগে উপরে ফসল বেছে নিন।</p><input id="di" type="file" accept="image/*" disabled><img id="dp" alt="" style="display:none;width:100%;border-radius:14px;margin-top:10px"><label>কী সমস্যা দেখছেন? (ঐচ্ছিক)</label><input id="dn" placeholder="যেমন: পাতায় বাদামি দাগ, পাতা কুঁকড়ে যাচ্ছে">
-${g ? '<div class="adv">ছবি দিয়ে AI শনাক্ত শুধু ফ্রি অ্যাকাউন্টধারীদের জন্য। অ্যাকাউন্ট ছাড়াও নিচে ফসলের সাধারণ রোগের তালিকা দেখতে পারবেন।</div>' : ''}
-<div class="row"><button id="db" data-a="dgo" disabled>🔍 রোগ চিনুন</button></div><div id="dr"></div></div><div id="dl"></div>
-<p class="mut">আরও প্রশ্ন থাকলে <a href="#help">বিশেষজ্ঞকে প্রশ্ন করুন</a>।</p>`;
-  $('di').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { DIMG = await toData(f); const p = $('dp'); p.src = DIMG; p.style.display = 'block'; dsync(); } catch { toast('ছবিটি পড়া যায়নি'); } };
-  if (!g) (async () => { try { const sn = await getDoc(doc(db, 'config', 'ai')); AI = sn.exists() ? sn.data() : null; } catch { AI = null; } })();
-}
-const dsync = () => { const b = $('db'); if (b) b.disabled = !(DCROP && DIMG); };
-A.dcrop = (v, b) => {
-  DCROP = v; document.querySelectorAll('#dcs .chip').forEach(c => c.classList.toggle('on', c === b)); $('dco').hidden = v !== 'অন্য ফসল'; $('di').disabled = false; $('dh').textContent = 'এবার আক্রান্ত অংশের স্পষ্ট ছবি দিন (কাছ থেকে, ভালো আলোতে)।'; dsync();
-  const L = v === 'অন্য ফসল' ? [] : forCrop(v);
-  $('dl').innerHTML = L.length ? `<div class="card"><h3>${esc(v)} ফসলের সাধারণ রোগ (নিজে মিলিয়ে দেখুন)</h3>${L.map(d => `<details class="rc"><summary><span class="ri">🌿</span><span><b>${d.n}</b><br><small class="mut">${d.c}</small></span></summary><div class="rb"><button class="say sm" data-a="say" aria-label="শুনুন">🔊</button>${disBody(d)}</div></details>`).join('')}</div>` : '';
-};
-A.dpart = (v, b) => { const on = DPART !== v; DPART = on ? v : ''; document.querySelectorAll('#dps .chip').forEach(c => c.classList.toggle('on', on && c === b)); };
-const errBox = e => {
-  const c = e && e.code, m = String((e && e.msg) || '');
-  const t = c === 'net' ? 'ইন্টারনেট বা ব্রাউজারের সংযোগে সমস্যা। নেট ঠিক আছে কি দেখে আবার চেষ্টা করুন।'
-    : (c === 401 || c === 403 || /API key/i.test(m)) ? 'AI-এর কী ঠিক নেই বা অনুমতি নেই। অ্যাডমিনকে জানান (অ্যাডমিন সেটিংসে "মডেল খুঁজুন ও পরীক্ষা" চাপলে কারণ দেখাবে)।'
-    : c === 429 ? 'আজকের ফ্রি সীমা শেষ হয়ে গেছে। কিছুক্ষণ পরে বা কাল আবার চেষ্টা করুন।'
-    : c === 404 ? 'AI মডেল পাওয়া যায়নি। অ্যাডমিন সেটিংসে "মডেল খুঁজুন ও পরীক্ষা" চাপলে ঠিক হয়ে যাবে।'
-    : 'এখন শনাক্ত করা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন।';
-  return `<div class="adv" style="margin-top:12px">${t}<div class="mut" style="margin-top:6px;word-break:break-all">কারিগরি কোড: ${esc(String(c))} ${esc(m.slice(0, 120))}</div></div>`;
-};
-A.dgo = async () => {
-  if (!UID) return need();
-  const crop = DCROP === 'অন্য ফসল' ? ($('dco').value.trim() || '') : DCROP; if (!crop) return toast('আগে ফসলের নাম দিন');
-  if (!DIMG) return toast('আগে একটি ছবি দিন');
-  if (!AI || !AI.key) return $('dr').innerHTML = '<div class="adv">স্বয়ংক্রিয় শনাক্তকরণ এখনো চালু হয়নি (অ্যাডমিনকে জানান)। নিচের তালিকা থেকে লক্ষণ মিলিয়ে দেখুন।</div>';
-  const left = aiLeft(); if (left <= 0) return toast('আজকের ৬টি শনাক্তের সীমা শেষ, কাল আবার চেষ্টা করুন');
-  const b = $('db'); b.disabled = true; b.textContent = 'AI দেখছে…'; $('dr').innerHTML = '<div class="sk" style="height:150px;margin-top:12px"></div>'; const t0 = Date.now();
-  try {
-    const parts = [{ text: dprompt(crop, DEN[crop] || '', DPART, $('dn').value.trim().slice(0, 200)) }, { inlineData: { mimeType: 'image/jpeg', data: DIMG.split(',')[1] } }];
-    const { text, model } = await callGemini(parts);
-    try { localStorage.setItem('gm', model); localStorage.setItem('dx' + today(), String(7 - left)); } catch { }
-    showAi(parseJ(text), text, ((Date.now() - t0) / 1000).toFixed(1));
-  } catch (e) { $('dr').innerHTML = errBox(e); }
-  b.disabled = false; b.textContent = '🔍 রোগ চিনুন';
-};
-function showAi(r, raw, secs) {
-  const SB = '<button class="say sm" data-a="say" aria-label="শুনুন" style="float:right">🔊</button>', L = a => Array.isArray(a) && a.length ? `<ul>${a.map(x => `<li>${esc(bn(x))}</li>`).join('')}</ul>` : '';
-  const crop = DCROP === 'অন্য ফসল' ? $('dco').value : DCROP;
-  if (!r) return $('dr').innerHTML = `<div class="card" style="margin-top:12px">${SB}<h3>AI-এর উত্তর</h3><div>${esc(bn(raw)).replace(/\n/g, '<br>')}</div><p class="mut">উত্তরটি সাজানো যায়নি। ওষুধ দেওয়ার আগে কৃষি অফিসে যাচাই করুন।</p></div>`;
-  if (r.ok === false) return $('dr').innerHTML = `<div class="card" style="margin-top:12px">${SB}<h3>ছবি থেকে চেনা গেল না</h3><p>${esc(bn(r.reason || 'ছবিটি স্পষ্ট নয় বা এই ফসলের নয়।'))}</p><p class="mut">আক্রান্ত অংশের কাছ থেকে, ভালো আলোতে আরেকটি ছবি দিন।</p></div>`;
-  if (r.healthy) return $('dr').innerHTML = `<div class="card" style="margin-top:12px">${SB}<h3>✅ গাছ সুস্থ মনে হচ্ছে</h3><p>${esc(bn(r.symptoms || r.reason || ''))}</p></div>`;
-  const cf = Math.round(+r.confidence || 0);
-  const med = (r.medicines || []).map(m => `<div class="it"><b>${esc(bn(m.name || ''))}</b> ${m.kind ? `<span class="tag">${esc(m.kind)}</span>` : ''}<div>প্রতি ১ লিটার পানিতে: <b>${esc(bn(m.dose || 'প্যাকেটের গায়ের মাত্রা অনুযায়ী'))}</b></div>${m.tank ? `<div>১৬ লিটারের ১ ট্যাংকে: <b>${esc(bn(m.tank))}</b></div>` : ''}${m.repeat ? `<div class="mut">${esc(bn(m.repeat))}</div>` : ''}</div>`).join('');
-  $('dr').innerHTML = `<div class="card" style="margin-top:12px">${SB}<h3>🔎 ${esc(r.disease || 'সমস্যা শনাক্ত হয়েছে')}</h3>${r.english ? `<div class="mut">${esc(r.english)}</div>` : ''}<span class="tag n">মিল ${bn(cf)}%</span> ${r.type ? `<span class="tag">${esc(r.type)}</span>` : ''} <span class="tag">${esc(crop)}</span>
-${r.symptoms ? `<h4>ছবিতে যা দেখা যাচ্ছে</h4><p>${esc(bn(r.symptoms))}</p>` : ''}${r.cause ? `<h4>কেন হয়</h4><p>${esc(bn(r.cause))}</p>` : ''}${L(r.steps) ? `<h4>এখনই যা করবেন</h4>${L(r.steps)}` : ''}${med ? `<h4>ওষুধ ও মাত্রা</h4>${med}` : ''}${L(r.organic) ? `<h4>জৈব ও ঘরোয়া ব্যবস্থা</h4>${L(r.organic)}` : ''}${L(r.prevention) ? `<h4>ভবিষ্যতে প্রতিরোধ</h4>${L(r.prevention)}` : ''}${L(r.safety) ? `<h4>সতর্কতা</h4>${L(r.safety)}` : ''}${L(r.other) ? `<h4>অন্য সম্ভাবনা</h4>${L(r.other)}` : ''}
-${r.expert || cf < 60 ? '<div class="adv">ছবি থেকে নিশ্চিত হওয়া কঠিন। উপজেলা কৃষি অফিস বা ১৬১২৩-এ যোগাযোগ করুন।</div>' : ''}<p class="mut">⏱ ${bn(secs)} সেকেন্ডে শনাক্ত। এটি AI-এর অনুমান, ভুল হতে পারে। ওষুধ কেনার আগে প্যাকেটের নির্দেশ পড়ুন, কৃষি অফিসে যাচাই করুন এবং মাত্রা কখনো বাড়াবেন না।</p></div>`;
-}
-
-
-/* ---------- অ্যাকাউন্ট ছাড়া ব্যবহার ---------- */
-const BEN = '<ul style="text-align:left;margin:8px 0;padding-left:20px;line-height:1.9"><li>নিজের ফসল সারা দেশে বা এলাকায় <b>বিক্রি</b></li><li>ক্রেতা-বিক্রেতার সাথে <b>মেসেজ ও অর্ডার</b>, পাইকারি কেনা-বেচা</li><li>ফসলের <b>খরচ-আয়ের হিসাব</b> ও লাভ-ক্ষতি</li><li>আমার ফসলের <b>সার-সেচের রিমাইন্ডার</b></li><li>ছবি দিয়ে <b>AI রোগ শনাক্ত</b></li><li>বিশেষজ্ঞকে প্রশ্ন, পছন্দের তালিকা, <b>পপআপ নোটিফিকেশন</b></li></ul>';
-const BENCARD = '<div class="card"><h3>🌟 ফ্রি অ্যাকাউন্টে আরও যা পাবেন</h3>' + BEN + '<a class="btn" href="#login">অ্যাকাউন্ট খুলুন / লগইন</a></div>';
-const need = () => modal('<h3 style="text-align:center">🔒 ফ্রি অ্যাকাউন্ট লাগবে</h3><p class="mut" style="text-align:center;margin:0">এক মিনিটে মোবাইল নম্বর দিয়ে খোলা যায়। অ্যাকাউন্ট খুললে:</p>' + BEN + '<div class="row"><button data-a="toLogin">লগইন / নিবন্ধন</button><button class="alt" data-a="mc">পরে</button></div>');
-A.toLogin = () => { modal(''); location.hash = '#login'; route(); };
-A.guest = () => { GUEST = true; try { localStorage.setItem('guest', '1'); } catch { } if (location.hash === '#home' || !location.hash) route(); else location.hash = '#home'; };
-function gate(r) {
-  const T = { post: 'পণ্য বিক্রি করতে', chat: 'বার্তা পাঠাতে', help: 'বিশেষজ্ঞকে প্রশ্ন করতে', me: 'প্রোফাইল দেখতে', favs: 'পছন্দের তালিকা রাখতে', book: 'কৃষি খাতা লিখতে', farm: 'ফসলের হিসাব রাখতে' };
-  $('app').innerHTML = `<div class="card" style="text-align:center"><div style="font-size:48px">🔒</div><h3>${T[r] || 'এটি ব্যবহার করতে'} ফ্রি অ্যাকাউন্ট লাগবে</h3><p class="mut">মোবাইল নম্বর দিয়ে এক মিনিটে অ্যাকাউন্ট খুলুন।</p>${BEN}<a class="btn" href="#login">অ্যাকাউন্ট খুলুন / লগইন</a></div><p class="mut" style="text-align:center"><a href="#home">← হোমে ফিরুন</a></p>`;
-}
-const LKD = ['#post', '#farm', '#book', '#help', '#favs'];
-const TILES = [['#market', 'bag', 'কিনুন', '#0f4c2a,#2f9158'], ['#post', 'tag', 'বেচুন', '#c98a00,#f3c13a'], ['#farm', 'chart', 'ফসলের হিসাব', '#3949ab,#7986cb'], ['#book', 'book', 'কৃষি খাতা', '#00796b,#4db6ac'], ['#fert', 'flask', 'সারের হিসাব', '#7b1fa2,#ba68c8'], ['#guide', 'leaf', 'কৃষি গাইড', '#558b2f,#9ccc65'], ['#doctor', 'scan', 'রোগ শনাক্ত', '#b71c1c,#ef5350'], ['#conv', 'ruler', 'মাপ রূপান্তর', '#0097a7,#4dd0e1'], ['#help', 'help', 'প্রশ্ন করুন', '#0277bd,#4fc3f7'], ['#favs', 'heart', 'পছন্দ', '#ad1457,#f06292'], ['#svc', 'phone', 'জরুরি সেবা', '#d84315,#ff8a65']];
-const tilesHtml = g => TILES.concat([g ? ['#login', 'user', 'লগইন / নিবন্ধন', '#455a64,#90a4ae'] : ['#me', 'user', 'প্রোফাইল', '#455a64,#90a4ae']]).map(t => `<a class="tile" href="${t[0]}"><i class="ti" style="background:linear-gradient(135deg,${t[3]})">${ic(t[1])}</i>${t[2]}${g && LKD.includes(t[0]) ? '<small class="lk">🔒</small>' : ''}</a>`).join('');
-A.gdset = () => { const v = $('gdsel').value; if (!v) return toast('জেলা বেছে নিন'); try { localStorage.setItem('gd', v); } catch { } WPOS = null; wxLoad(); };
-A.shareapp = async () => { const u = location.origin + location.pathname.replace(/[^/]*$/, ''), t = 'মাঠের হাট: কৃষকের নিজের বাজার ও কৃষি সহায়তা অ্যাপ'; if (navigator.share) { try { await navigator.share({ title: 'মাঠের হাট', text: t, url: u }); } catch { } } else { try { await navigator.clipboard.writeText(t + ' ' + u); toast('লিংক কপি হয়েছে'); } catch { } } };
-
-/* ---------- বাজার দরে ওঠা-নামা ও মাসের সতর্কতা ---------- */
-const priceRows = ds => { const L = ds.map(d => d.data()), seen = new Set(); return L.map((p, i) => { const k = p.crop + '|' + p.market; if (seen.has(k)) return ''; seen.add(k); const pv = L.slice(i + 1).find(x => x.crop === p.crop && x.market === p.market), df = pv ? p.price - pv.price : 0; const tr = df ? `<small style="color:${df > 0 ? 'var(--pri)' : 'var(--red)'}">${df > 0 ? '▲' : '▼'} ৳${bn(Math.abs(df))}</small> ` : ''; return `<div class="pr"><span>${esc(p.crop)} <small class="mut">${esc(p.market)}</small></span><span>${tr}<b>৳${bn(p.price)}/${esc(p.unit)}</b></span></div>`; }).join(''); };
-const PEST = ['আলু-টমেটোতে নাবী ধসা (কুয়াশা-মেঘলায়), সরিষায় জাব পোকা, ঠান্ডায় বোরোর চারা।', 'সরিষায় জাব পোকা, গমে পাতার মরিচা, আমের মুকুলে ছত্রাক ও হপার পোকা।', 'বোরোতে ব্লাস্ট ও মাজরা পোকা, সবজিতে ফল ছিদ্রকারী পোকা।', 'বোরোতে ব্লাস্ট ও শীষ কাটা লেদা পোকা, ঝড়ে ফসল নুয়ে পড়া।', 'আউশ বীজতলায় পোকা, ঝড়-শিলাবৃষ্টিতে ফসলের ক্ষতি, সবজিতে লাল মাকড়।', 'জলাবদ্ধতায় সবজির ঢলে পড়া রোগ, আমন বীজতলার যত্ন।', 'আমনে পাতা মোড়ানো পোকা ও মাজরা, সবজিতে ঢলে পড়া (ব্যাকটেরিয়াল উইল্ট)।', 'আমনে বাদামি গাছফড়িং ও পাতা পোড়া, বেগুনের ডগা-ফল ছিদ্রকারী পোকা।', 'আমনে বাদামি গাছফড়িং, সবজির বীজতলায় ঢলে পড়া।', 'আমনে গান্ধী পোকা ও ব্লাস্ট, আলুর বীজবাহিত রোগ।', 'আলু-টমেটোতে নাবী ধসা, বীজতলায় চারা মরা, সরিষায় জাব পোকা।', 'আলু-টমেটোতে নাবী ধসা, ফুলকপি-বাঁধাকপিতে পাতা খেকো পোকা, বোরো বীজতলায় ঠান্ডা।'];
-
-/* ---------- মাপ রূপান্তর ---------- */
-const LU = { 'শতক': 1, 'বিঘা': 33, 'কাঠা': 1.6529, 'একর': 100, 'হেক্টর': 247.105, 'বর্গফুট': 1 / 435.6, 'বর্গমিটার': 1 / 40.4686 }, WU = { 'কেজি': 1, 'মণ': 40, 'কুইন্টাল': 100, 'টন': 1000, 'গ্রাম': .001 };
-function conv() {
-  $('app').innerHTML = `<section class="gh"><div class="m">জমি ও ওজনের হিসাব</div><h1>📏 মাপ রূপান্তর</h1><p>বিঘা, শতক, কাঠা, একর বা মণ, কেজি, টন যেকোনোটা লিখলে বাকিগুলো দেখুন।</p></section>
-<div class="card"><h3>জমি</h3><div class="row"><input id="cv1" type="number" min="0" step="any" value="1" inputmode="decimal"><select id="cu1">${opts(Object.keys(LU))}</select></div><div id="cr1" style="margin-top:8px"></div><p class="mut">১ বিঘা = ৩৩ শতক, ১ কাঠা = ৭২০ বর্গফুট ধরা হয়েছে (এলাকাভেদে কিছুটা আলাদা হতে পারে)।</p></div>
-<div class="card"><h3>ওজন</h3><div class="row"><input id="cv2" type="number" min="0" step="any" value="1" inputmode="decimal"><select id="cu2">${opts(Object.keys(WU))}</select></div><div id="cr2" style="margin-top:8px"></div><p class="mut">১ মণ = ৪০ কেজি।</p></div>`;
-  const fx = (n, T) => { const v = +$('cv' + n).value || 0, k = v * T[$('cu' + n).value]; $('cr' + n).innerHTML = Object.entries(T).map(([u, m]) => `<div class="pr"><span>${u}</span><b>${bn(+(k / m).toPrecision(6))}</b></div>`).join(''); };
-  [[1, LU], [2, WU]].forEach(([n, T]) => { $('cv' + n).oninput = $('cu' + n).onchange = () => fx(n, T); fx(n, T); });
-}
-
-A.rep = async id => { if (!UID) return need(); if (!confirm('এই পোস্টটি অনুপযুক্ত (১৮+ বা কৃষি-বহির্ভূত) বলে রিপোর্ট করবেন?')) return; try { await setDoc(doc(db, 'reports', id + '_' + UID), { pid: id, uid: UID, at: serverTimestamp() }); toast('রিপোর্ট জমা হয়েছে, ধন্যবাদ'); } catch { toast('রিপোর্ট করা যায়নি'); } };
-</script>
-</body>
-</html>
+  nu.push(onSnapshot(query(col('announcements'), orderBy('at', 'desc'), limit(1)), s => { const d = s.docs[0]; if (!d) return; let seen = ''; try { seen = localStorage.getItem('ann'); } catch { } if (seen !== d.id) { try { localStorage.setItem('ann', d.id); } catch { } notify('
