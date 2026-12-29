@@ -101,6 +101,27 @@ body.guest #bell{display:none}
 #offb{display:none;position:sticky;top:62px;z-index:4;background:#37474f;color:#fff;text-align:center;padding:7px 12px;font-size:14px}#offb.on{display:block}
 .srch input{height:50px;font-size:17px;border-radius:16px;margin:0}#sr{margin-top:8px}.srch{margin-bottom:12px}
 @media print{header,#nav,.hb,#pop,#toast,.md,button,.say,.chips,a.btn,.srch,#offb{display:none!important}body{background:#fff!important;padding:0!important}main{padding:0!important;max-width:none!important}.card{box-shadow:none!important;border:1px solid #bbb!important;break-inside:avoid}.gh{background:#fff!important;color:#000!important;box-shadow:none!important;border:1px solid #bbb}}
+.say{font-size:0!important;width:36px;height:36px;padding:0!important;border-radius:50%!important;border:0!important;margin-left:8px;display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;flex:none;cursor:pointer;background:linear-gradient(145deg,#ffe9a8,#f3c13a 52%,#c98a00)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 4px rgba(120,70,0,.25),0 6px 14px rgba(201,138,0,.35)!important;transition:transform .15s}
+.say::before{content:'';width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a2a00' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H3v6h3l5 4z' fill='%233a2a00'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E") center/contain no-repeat}
+.say:active{transform:scale(.9)}
+.say.spk{animation:spkp 1.3s ease-out infinite}
+@keyframes spkp{0%{box-shadow:0 0 0 0 rgba(243,193,58,.75),0 6px 14px rgba(201,138,0,.35)}100%{box-shadow:0 0 0 14px rgba(243,193,58,0),0 6px 14px rgba(201,138,0,.35)}}
+.wx .tb .say{margin:0}
+/* আধুনিক ছোঁয়া */
+button:not(.say):active,.tile:active,.chip:active{transform:scale(.97)}
+.card,.pcard,.tile,.alc{transition:transform .2s ease,box-shadow .2s ease}
+main>.card,main>section,main>.chips,main>.srch,main>.alc,.tiles .tile{animation:in .4s ease both}
+/* সতর্কতা কার্ড */
+.alc{border-radius:20px;overflow:hidden;margin-bottom:12px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh)}
+.alc summary{display:flex;gap:12px;align-items:center;padding:14px 16px;cursor:pointer;list-style:none}.alc summary::-webkit-details-marker{display:none}
+.alc .ali{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:25px;flex:none;background:var(--soft)}
+.alc.l2{border-left:6px solid #d32f2f}.alc.l1{border-left:6px solid #f0b429}.alc.l0{border-left:6px solid #2e9d57}
+.lvb{font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;margin-left:4px;white-space:nowrap}
+.lvb.l2{background:rgba(211,47,47,.15);color:#c62828}.lvb.l1{background:rgba(240,180,41,.22);color:#9a6400}.lvb.l0{background:rgba(46,157,87,.18);color:#1b7a3d}
+.alb{padding:0 16px 16px}.alb h4{margin:14px 0 4px;color:var(--pri)}.alb ul{margin:0;padding-left:20px}.alb li{margin:4px 0}.alb p{margin:0}
+.mine{background:var(--soft);border-radius:12px;padding:9px 12px;margin-top:12px;font-weight:600}
+.mal{background:linear-gradient(135deg,rgba(240,180,41,.22),rgba(217,130,43,.12));border:1px solid rgba(240,180,41,.55)}
+.mal .chips{margin:4px 0 8px;padding:4px 0}
 </style>
 </head>
 <body>
@@ -277,7 +298,7 @@ onAuthStateChanged(auth, async u => {
 
 /* ---------- রাউটার ---------- */
 let GUEST = false; try { GUEST = localStorage.getItem('guest') === '1'; } catch { }
-const PUBP = ['home', 'market', 'guide', 'fert', 'svc', 'doctor', 'conv', 'book', 'farm', 'animal', 'tasks', 'settings'];
+const PUBP = ['home', 'market', 'guide', 'fert', 'svc', 'doctor', 'conv', 'book', 'farm', 'animal', 'tasks', 'settings', 'alerts'];
 function route() {
   off.forEach(x => x()); off = [];
   if (SPK) { speechSynthesis.cancel(); SPK = false; }
@@ -287,9 +308,9 @@ function route() {
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + r));
   document.body.classList.toggle('anon', !authed && (!GUEST || r === 'login'));
   document.body.classList.toggle('guest', !authed && GUEST);
-  if (authed) { startNotif(); return ({ home, market, post, chat, help, me, favs, book, guide, fert, svc, farm, doctor, conv, animal, tasks, settings }[r] || home)(); }
+  if (authed) { startNotif(); return ({ home, market, post, chat, help, me, favs, book, guide, fert, svc, farm, doctor, conv, animal, tasks, settings, alerts }[r] || home)(); }
   if (r === 'login' || !GUEST) return authView();
-  if (PUBP.includes(r)) return ({ home, market, guide, fert, svc, doctor, conv, book, farm, animal, tasks, settings }[r])();
+  if (PUBP.includes(r)) return ({ home, market, guide, fert, svc, doctor, conv, book, farm, animal, tasks, settings, alerts }[r])();
   gate(r);
 }
 
@@ -353,7 +374,8 @@ async function home() {
 <div class="srch"><input id="sq" type="search" placeholder="🔍 খুঁজুন: ফসল, রোগ, সার, গাইড…" autocomplete="off"><div id="sr"></div></div>
 <div class="tiles">${tilesHtml(g)}</div>
 <div id="tkc"></div>
-<div class="card"><h3>💡 আজকের কৃষি পরামর্শ <button class="say sm" data-a="say" aria-label="শুনুন">🔊</button></h3><div>${MONTHS[new Date().getMonth()][1]}</div><div class="adv">⚠️ এ মাসে সতর্ক থাকুন: ${PEST[new Date().getMonth()]}</div></div>
+<div class="card"><h3>💡 আজকের কৃষি পরামর্শ <button class="say sm" data-a="say" aria-label="শুনুন">🔊</button></h3><div>${MONTHS[new Date().getMonth()][1]}</div></div>
+${malCard()}
 <div id="wx"><div class="sk" style="height:300px"></div></div>
 <div class="card"><h3>📊 আজকের বাজার দর <button class="say sm" data-a="say" aria-label="শুনুন">🔊</button></h3><div id="pr" class="mut">লোড হচ্ছে…</div></div>
 <div class="card"><h3>🌾 আমার ফসল</h3><div id="mc"></div><label>ফসল</label><select id="cs">${opts(Object.keys(CROPS))}</select><div class="row"><div><label>বপন বা রোপণের তারিখ</label><input type="date" id="cd"></div></div><div class="row"><div><label>জমির পরিমাণ</label><input id="ca" type="number" min="0" step="any" value="1"></div><div><label>একক</label><select id="cu"><option>বিঘা</option><option>শতক</option><option>একর</option></select></div></div><div class="row"><button data-a="addcrop">ফসল যোগ করুন</button></div><p class="mut" style="margin-bottom:0">তারিখ ও জমির পরিমাণ দিলে অ্যাপ বলে দেবে কবে কোন সার কতটুকু দিতে হবে।${g ? ' 📱 অ্যাকাউন্ট ছাড়া এই তথ্য শুধু আপনার ফোনে থাকে।' : ''}</p></div>`;
@@ -383,7 +405,7 @@ async function wxLoad(pos) {
   if (!c) return box.innerHTML = ME ? '<div class="card">আবহাওয়ার স্থান পাওয়া যায়নি</div>' : `<div class="card"><h3>☁️ আপনার জেলার আবহাওয়া</h3><select id="gdsel"><option value="">জেলা বেছে নিন</option>${opts(Object.keys(DC))}</select><div class="row"><button data-a="gdset">আবহাওয়া দেখুন</button><button class="alt" data-a="gps">📍 আমার অবস্থান</button></div></div>`;
   WPOS = c;
   try {
-    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.la}&longitude=${c.lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=Asia%2FDhaka&forecast_days=7`);
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.la}&longitude=${c.lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max,sunrise,sunset&timezone=Asia%2FDhaka&forecast_days=7`);
     if (!r.ok) throw 0; WX = await r.json(); WX.at = new Date(); try { localStorage.setItem('wxc', JSON.stringify({ d: WX, p: c, t: Date.now() })); } catch { } wxDraw();
   } catch { if ($('wx') && !WX) { let cw = null; try { cw = JSON.parse(localStorage.getItem('wxc') || 'null'); } catch { } if (cw && cw.d) { WX = cw.d; WX.at = new Date(cw.t); WPOS = cw.p || WPOS; WX.old = true; wxDraw(); } else $('wx').innerHTML = '<div class="card"><h3>☁️ আবহাওয়া</h3><p class="mut">ইন্টারনেট নেই বলে আবহাওয়া আনা যায়নি। নেট এলে আবার দেখুন।</p><button data-a="wxr">আবার চেষ্টা করুন</button></div>'; } }
 }
@@ -398,12 +420,12 @@ function wxDraw() {
   if (!AD.length) AD.push('আবহাওয়া স্বাভাবিক, মাঠের কাজের উপযোগী।');
   WSAY = `${WPOS.label}। এখন ${Math.round(c.temperature_2m)} ডিগ্রি সেলসিয়াস, ${w[1]}। আর্দ্রতা ${c.relative_humidity_2m} শতাংশ, বাতাস ঘণ্টায় ${Math.round(c.wind_speed_10m)} কিলোমিটার। বৃষ্টির সম্ভাবনা ${d.precipitation_probability_max[0] || 0} শতাংশ। ${AD.join('। ')}`;
   const hrs = Array.from({ length: 12 }, (_, k) => i0 + k).filter(i => h.time[i]).map(i => { const x = WC(h.weather_code[i], new Date(h.time[i]).getHours() >= 6 && new Date(h.time[i]).getHours() < 18 ? 1 : 0); return `<div class="hrw">${tm(h.time[i], { hour: 'numeric', hour12: true })}<br><span style="font-size:22px">${x[0]}</span><b>${bn(Math.round(h.temperature_2m[i]))}°</b>☔${bn(h.precipitation_probability[i] || 0)}%</div>`; }).join('');
-  box.innerHTML = `<section class="wx" data-e="${w[0]}" style="background:linear-gradient(145deg,${SKY[w[2]]})"><div class="top"><div><div class="loc">📍 ${esc(WPOS.label)}</div><div class="dt" id="wdt"></div><div class="clk" id="wclk"></div></div><div class="tb"><button data-a="sayWx" aria-label="শুনুন">🔊</button><button data-a="gps" aria-label="আমার অবস্থান">📍</button><button data-a="wxr" aria-label="নতুন করে আনুন">🔄</button></div></div>
+  box.innerHTML = `<section class="wx" data-e="${w[0]}" style="background:linear-gradient(145deg,${SKY[w[2]]})"><div class="top"><div><div class="loc">📍 ${esc(WPOS.label)}</div><div class="dt" id="wdt"></div><div class="clk" id="wclk"></div></div><div class="tb"><button class="say" data-a="sayWx" aria-label="শুনুন"></button><button data-a="gps" aria-label="আমার অবস্থান">📍</button><button data-a="wxr" aria-label="নতুন করে আনুন">🔄</button></div></div>
 <div class="big">${bn(Math.round(c.temperature_2m))}°</div><div class="cond">${w[0]} ${w[1]}</div><div class="dt">অনুভূত ${bn(Math.round(c.apparent_temperature))}° • সর্বোচ্চ ${bn(Math.round(d.temperature_2m_max[0]))}° / সর্বনিম্ন ${bn(Math.round(d.temperature_2m_min[0]))}°</div>
 <div class="g3"><div class="gi">💧 আর্দ্রতা<b>${bn(c.relative_humidity_2m)}%</b></div><div class="gi">💨 বাতাস<b>${bn(Math.round(c.wind_speed_10m))} কিমি/ঘ</b></div><div class="gi">🌧️ বৃষ্টি<b>${bn(c.precipitation)} মিমি</b></div><div class="gi">🌅 সূর্যোদয়<b>${tm(d.sunrise[0], { hour: 'numeric', minute: '2-digit' })}</b></div><div class="gi">🌇 সূর্যাস্ত<b>${tm(d.sunset[0], { hour: 'numeric', minute: '2-digit' })}</b></div><div class="gi">☔ বৃষ্টির সম্ভাবনা<b>${bn(d.precipitation_probability_max[0] || 0)}%</b></div></div>
 <div class="hrs">${hrs}</div><div class="adv">🌱 ${AD.join('<br>🌱 ')}</div><div class="upd">সর্বশেষ হালনাগাদ: ${tm(WX.at, { hour: 'numeric', minute: '2-digit' })} • ${WX.old ? '📴 অফলাইন, পুরনো তথ্য' : 'প্রতি ১০ মিনিটে নিজে নতুন হয়'}</div></section>
 <div class="card"><h3>📅 ৭ দিনের পূর্বাভাস</h3>${d.time.map((t, i) => { const x = WC(d.weather_code[i]); return `<div class="fcd"><span>${i === 0 ? 'আজ' : new Date(t + 'T12:00:00').toLocaleDateString('bn-BD', { weekday: 'long' })}</span><span>${x[0]}</span><span>${bn(Math.round(d.temperature_2m_min[i]))}° / ${bn(Math.round(d.temperature_2m_max[i]))}°</span><span class="mut">☔ ${bn(d.precipitation_probability_max[i] || 0)}%</span></div>`; }).join('')}</div>`;
-  tick();
+  tick(); drawAlerts();
 }
 A.wxr = () => wxLoad();
 A.gps = () => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => wxLoad({ la: p.coords.latitude, lo: p.coords.longitude, label: 'আপনার বর্তমান অবস্থান' }), () => toast('লোকেশনের অনুমতি দিন')) : toast('ফোনে লোকেশন সমর্থিত নয়');
@@ -700,10 +722,10 @@ function svc() {
 /* ---------- ভয়েসে শোনা (সব পাতায়) ---------- */
 let SPK = false;
 try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch { }
-function speak(txt) {
+function speak(txt, btn) {
   if (!('speechSynthesis' in window)) return toast('এই ফোনে ভয়েস সমর্থিত নয়');
   const ss = speechSynthesis, was = SPK, same = speak.last === txt, id = ++speak.id;
-  ss.cancel(); SPK = false; 
+  ss.cancel(); SPK = false; document.querySelectorAll('.spk').forEach(e => e.classList.remove('spk'));
   if (was && same) return;
   speak.last = txt;
   const clean = String(txt || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200d]/gu, ' ').replace(/[→•|]/g, ', ').replace(/\s+/g, ' ').trim(); if (!clean) return;
@@ -711,13 +733,13 @@ function speak(txt) {
   parts.forEach(p => { if ((cur + p).length > 170) { if (cur) chunks.push(cur); cur = p; } else cur += p; }); if (cur) chunks.push(cur);
   const v = ss.getVoices().find(x => /^bn/i.test(x.lang));
   if (!v && !speak.warned) { speak.warned = 1; toast('বাংলা ভয়েস না পেলে ফোনের Settings → Text-to-speech-এ বাংলা যোগ করুন'); }
-  SPK = true; 
-  const done = () => { if (id === speak.id) { SPK = false;  } };
+  SPK = true; if (btn) btn.classList.add('spk');
+  const done = () => { if (id === speak.id) { SPK = false; document.querySelectorAll('.spk').forEach(e => e.classList.remove('spk')); } };
   chunks.forEach((c, i) => { const u = new SpeechSynthesisUtterance(c); u.lang = 'bn-BD'; if (v) u.voice = v; u.rate = TR(); if (i === chunks.length - 1) { u.onend = done; u.onerror = done; } ss.speak(u); });
 }
 speak.id = 0;
-A.say = (v, b) => speak((b.closest('.it,.card,.pcard,.rc,.hero,.gh') || $('app')).innerText);
-A.sayWx = () => speak(WSAY);
+A.say = (v, b) => speak((b.closest('.it,.card,.pcard,.rc,.hero,.gh,.alc') || $('app')).innerText, b);
+A.sayWx = (v, b) => speak(WSAY, b);
 
 
 
@@ -775,6 +797,7 @@ function sidx() {
   Object.keys(CROPS).forEach(c => L.push({ t: c, s: 'সারের হিসাব ও কাজের সময়সূচি', k: c, go: () => { PREF = c; location.hash = '#fert'; } }));
   DIS.forEach(d => L.push({ t: d.n, s: 'রোগ ও ওষুধ • ' + d.c, k: d.c + ' ' + d.n + ' ' + (d.s || ''), go: () => { location.hash = '#doctor'; } }));
   ['fert', 'pest', 'live'].forEach(tb => (GUIDE[tb] || []).forEach(r => L.push({ t: r.t, s: 'কৃষি গাইড', k: r.t + ' ' + (r.w || ''), go: () => { GT = tb; location.hash = '#guide'; } })));
+  MALERT.forEach((arr, m) => arr.forEach(a => L.push({ t: a.t, s: 'মাসিক সতর্কতা • ' + MONTHS[m][0], k: a.crop + ' ' + a.risk, go: () => { AM = m; location.hash = '#alerts'; } })));
   return SIDX = L;
 }
 function bindSearch() {
@@ -805,7 +828,7 @@ async function settings() {
 }
 A.sfs = v => { try { localStorage.setItem('fs', v); } catch { } applyFs(); settings(); };
 A.str = v => { try { localStorage.setItem('tr', v); } catch { } settings(); };
-A.saytest = () => speak('এই গতিতে আমি আপনাকে পড়ে শোনাব। আপনার ফসলের ভালো ফলন হোক।');
+A.saytest = (v, b) => speak('এই গতিতে আমি আপনাকে পড়ে শোনাব। আপনার ফসলের ভালো ফলন হোক।', b);
 A.bk = () => {
   const d = { app: 'mathar-haat', v: 1, at: new Date().toISOString(), local: lsAll(), prefs: { fs: FSV(), tr: TR() } };
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' })); a.download = `mathar-haat-backup-${today()}.json`;
@@ -822,6 +845,101 @@ async function restore(f) {
 }
 A.bkx = () => { if (confirm('এই ফোনে অ্যাকাউন্ট ছাড়া লেখা সব তথ্য (ফসল, খাতা, হিসাব) মুছে যাবে। নিশ্চিত?')) { lsSave({}); toast('মুছে ফেলা হয়েছে'); settings(); } };
 A.pprint = () => window.print();
+
+
+/* ---------- মাসিক সতর্কতা: কোন ফসলে কী হতে পারে ও সমাধান ---------- */
+const LV = ['প্রস্তুতি', 'সতর্ক', 'জরুরি'];
+const AL = {
+late: { ic: '🥔', t: 'আলু-টমেটোর নাবী ধসা', lv: 2, crop: 'আলু, টমেটো', risk: 'মেঘলা, কুয়াশা ও টানা ভেজা আবহাওয়ায় রোগ কয়েক দিনেই পুরো ক্ষেতে ছড়িয়ে ফলন প্রায় নষ্ট করে দিতে পারে।', sign: 'পাতায় জলে ভেজা ফ্যাকাশে দাগ যা দ্রুত বাদামি-কালো হয়, পাতার নিচে সাদা ছত্রাকের আস্তরণ, কাণ্ড ও ফল পচে যাওয়া।', fix: ['মেঘলা-কুয়াশা শুরু হলে রোগ আসার আগেই কৃষি অফিসের পরামর্শে প্রতিরোধমূলক ছত্রাকনাশক ব্যবহার করুন; লক্ষণ দেখা দিলে অনেক দেরি হয়ে যায়', 'আক্রান্ত পাতা ও গাছ তুলে মাটিতে পুঁতে বা পুড়িয়ে ফেলুন', 'সেচ সকালে দিন, জমিতে পানি জমতে দেবেন না', 'ঘন গাছ পাতলা করে বাতাস চলাচলের ব্যবস্থা করুন'] },
+boroCold: { ic: '🌱', t: 'বোরো বীজতলায় ঠান্ডার ক্ষতি', lv: 2, crop: 'বোরো ধানের চারা', risk: 'শৈত্যপ্রবাহে চারা হলুদ বা বাদামি হয়ে মরে যায়, বৃদ্ধি থেমে যায়, রোপণ পিছিয়ে যায়।', sign: 'পাতার আগা হলুদ বা সাদাটে হওয়া, চারা বেঁটে ও দুর্বল দেখানো।', fix: ['সন্ধ্যায় বীজতলা স্বচ্ছ পলিথিন বা খড়ে ঢেকে সকালে রোদ উঠলে খুলে দিন', 'সন্ধ্যায় বীজতলায় ৩-৫ সেমি পানি ধরে রাখুন, পানি রাতের ঠান্ডা কিছুটা ঠেকায়', 'ঠান্ডার সময় বাড়তি ইউরিয়া দেবেন না', 'বেশি ক্ষতি হলে কৃষি অফিস থেকে চারা বা পরামর্শ নিন'] },
+aphid: { ic: '🐛', t: 'শীতের সবজি ও সরিষায় জাব পোকা', lv: 1, crop: 'সরিষা, ফুলকপি, বাঁধাকপি, শিম', risk: 'কচি ডগা ও ফুলের রস চুষে গাছ দুর্বল করে, ফলন কমায়, আঠালো রসে কালো ছত্রাক জন্মায়।', sign: 'কচি ডগায় ছোট সবুজ বা কালচে পোকার ঝাঁক, পাতা কুঁকড়ানো, পাতায় আঠালো ভাব।', fix: ['নিমপাতার নির্যাস বা সাবান-পানি স্প্রে করুন (গাইডে পদ্ধতি আছে), ৫-৭ দিন পর পর', 'হলুদ আঠালো ফাঁদ লাগান', 'আক্রান্ত ডগা কেটে নষ্ট করুন', 'বেশি হলে কৃষি অফিসের পরামর্শে অনুমোদিত ওষুধ, ফুল ফোটার সময় নয়'] },
+coldAnimal: { ic: '🐄', t: 'গবাদিপশু ও হাঁস-মুরগির ঠান্ডা', lv: 1, crop: 'গরু, ছাগল, হাঁস-মুরগি, বাছুর ও ছানা', risk: 'সর্দি-কাশি ও নিউমোনিয়া হয়, বাছুর-ছানা মরতে পারে, দুধ ও ডিম কমে যায়।', sign: 'নাক দিয়ে পানি, কাশি, খাবারে অরুচি, জড়সড় হয়ে থাকা।', fix: ['ঘরের চারপাশ চট বা পলিথিনে ঢাকুন, তবে বাতাস চলাচলের ফাঁক রাখুন', 'মেঝেতে শুকনো খড় বা তুষ বিছান, ভিজলে বদলান', 'রাতে বাছুর ও ছানাকে গরম রাখুন', 'অসুস্থ হলে দেরি না করে প্রাণিসম্পদ অফিস বা ডাক্তারকে জানান'] },
+wheatRust: { ic: '🌾', t: 'গমের পাতার মরিচা ও ব্লাস্ট', lv: 1, crop: 'গম', risk: 'পাতা শুকিয়ে যায়, ব্লাস্টে শীষ সাদা ও চিটা হয়ে ফলন অনেক কমে।', sign: 'পাতায় হলুদ বা মরিচা রঙের গুঁড়ার মতো দাগ; শীষ হঠাৎ সাদা হয়ে যাওয়া।', fix: ['লক্ষণ দেখলেই কৃষি অফিসের পরামর্শে ছত্রাকনাশক ব্যবহার করুন', 'আক্রান্ত জমির বীজ পরের বার রাখবেন না', 'পরের মৌসুমে রোগ-সহনশীল জাত ও সময়মতো বপন করুন', 'জমি পরিষ্কার ও আগাছামুক্ত রাখুন'] },
+harvestRain: { ic: '🌻', t: 'পাকা সরিষা-মসুর কাটার সময় বৃষ্টি', lv: 1, crop: 'সরিষা, মসুর, গম', risk: 'হঠাৎ বৃষ্টি বা শিলাবৃষ্টিতে দানা ঝরে যায়, ভিজে কালো হয় ও অঙ্কুর গজায়।', sign: 'আকাশ মেঘলা, পূর্বাভাসে বৃষ্টি; ৮০% ফল পাকা।', fix: ['আবহাওয়ার খবর দেখে ৮০% ফল পাকলেই কেটে নিন', 'কাটা ফসল ঢাকা ও শুকনো জায়গায় রাখুন, ভেজা অবস্থায় স্তূপ করবেন না', 'রোদে ভালো করে শুকিয়ে তারপর মাড়াই করুন', 'সকালে শিশির শুকালে কাটুন যাতে দানা না ঝরে'] },
+mango: { ic: '🥭', t: 'আমের মুকুলে হপার ও সাদা গুঁড়া রোগ', lv: 1, crop: 'আম', risk: 'মুকুল ঝরে যায়, ফল ধরে না; পোকার রসে কালো ছত্রাক জন্মায়।', sign: 'মুকুলে সাদা গুঁড়া, আঠালো রস, ফড়িংয়ের মতো ছোট পোকা, মুকুল শুকানো।', fix: ['ফুল ফোটা অবস্থায় ওষুধ স্প্রে করবেন না, মৌমাছি পরাগায়ন করে', 'মুকুল আসার আগে ও ছোট ফল ধরার সময় কৃষি অফিসের পরামর্শে প্রতিরোধ করুন', 'ডালপালা ছেঁটে আলো-বাতাস ঢুকতে দিন, বাগান পরিষ্কার রাখুন'] },
+fishEUS: { ic: '🐟', t: 'শীতে মাছের ক্ষত রোগ', lv: 1, crop: 'পুকুরের মাছ', risk: 'শীতে মাছের গায়ে লাল ক্ষত হয়ে মাছ মরতে পারে।', sign: 'গায়ে লাল দাগ বা ঘা, লেজ-পাখনা খসে যাওয়া, মাছ ভেসে থাকা।', fix: ['মৎস্য অফিসের পরামর্শমতো চুন প্রয়োগ করুন', 'পুকুরে নতুন পানি দিন, জৈব বর্জ্য ও পচা খাবার সরান', 'অসুস্থ মাছ আলাদা করুন, মরা মাছ মাটিতে পুঁতুন', 'শীতে খাবার কমিয়ে দিন'] },
+boroBlast: { ic: '🌾', t: 'বোরোর ব্লাস্ট ও মাজরা পোকা', lv: 2, crop: 'বোরো ধান', risk: 'থোড় ও শীষ বের হওয়ার সময় ব্লাস্টে শীষ ভেঙে পড়ে ও চিটা হয়; মাজরায় সাদা শীষ হয়।', sign: 'পাতায় চোখের মতো দাগ, শীষের গোড়া কালচে, মরা ডিগ বা সাদা শীষ।', fix: ['ইউরিয়া পরিমিত দিন, একসাথে বেশি নয়', 'জমিতে ৫ সেমি পানি ধরে রাখুন', 'ডাল পুঁতে পাখি বসান, আলোর ফাঁদ ব্যবহার করুন', 'দাগ দেখলে ছবি তুলে "রোগ শনাক্ত" দেখুন ও কৃষি অফিসের পরামর্শে শীষ বের হওয়ার আগেই প্রতিরোধ করুন'] },
+storm: { ic: '⛈️', t: 'কালবৈশাখী ও শিলাবৃষ্টি', lv: 2, crop: 'পাকা বোরো, সবজি, আম, লিচু, কলা', risk: 'ধান হেলে পড়ে ও ঝরে, মাচা ভাঙে, ফল ঝরে, বজ্রপাতে প্রাণহানির ঝুঁকি থাকে।', sign: 'আকাশে কালো মেঘ, হঠাৎ দমকা বাতাস, পূর্বাভাসে বজ্রসহ বৃষ্টি।', fix: ['পূর্বাভাস দেখে পাকা ধান আগেই কেটে নিন', 'মাচা, খুঁটি ও কলা গাছে ঠেকনা শক্ত করুন', 'বজ্রপাতের সময় খোলা মাঠে বা গাছের নিচে থাকবেন না', 'ঝড়ের পর ঝরা ফল, ভাঙা ডাল সরিয়ে জমি পরিষ্কার করুন'] },
+redMite: { ic: '🌶️', t: 'গরমে লাল মাকড় ও ফুল ঝরা', lv: 1, crop: 'মরিচ, বেগুন, টমেটো, ঢেঁড়স, শসা', risk: 'পাতা কুঁকড়ে হলুদ-ব্রোঞ্জ হয়, ফুল ঝরে, ফলন কমে।', sign: 'পাতার নিচে ছোট লালচে পোকা ও সূক্ষ্ম জালের মতো আস্তরণ, পাতা কুঁকড়ানো।', fix: ['সকাল ও বিকেলে সেচ দিন, গোড়ায় খড় বিছিয়ে (মালচিং) মাটির রস ধরে রাখুন', 'নিমপাতার নির্যাস বা সাবান-পানি পাতার নিচে স্প্রে করুন', 'শুকনো গরমে মাঝে মাঝে পানি ছিটিয়ে আর্দ্রতা বাড়ান', 'বেশি হলে কৃষি অফিসের পরামর্শে মাকড়নাশক'] },
+heatT: { ic: '🌡️', t: 'তাপপ্রবাহ ও সেচের চাপ', lv: 2, crop: 'সবজি, আম-লিচু, আউশ, পশু-পাখি', risk: 'ফুল ও ছোট ফল ঝরে, ফল ফেটে যায়, ধানে চিটা বাড়ে, পুকুরে অক্সিজেন কমে।', sign: 'দুপুরে পাতা ঝিমিয়ে পড়া, মাটি ফেটে যাওয়া, ভোরে মাছ ভেসে ওঠা।', fix: ['সকাল ও সন্ধ্যায় সেচ দিন, দুপুরে সেচ বা স্প্রে নয়', 'গোড়ায় খড় বা কচুরিপানার মালচিং দিন', 'ছায়াজাল বা খড়ের ছাউনিতে কচি চারা রক্ষা করুন', 'পশু-পাখিকে ছায়া ও পরিষ্কার ঠান্ডা পানি দিন'] },
+fruitFly: { ic: '🪰', t: 'ফলের মাছি পোকা ও ফল ঝরা', lv: 1, crop: 'আম, লিচু, পেয়ারা, করলা, শসা', risk: 'পাকা ফলে পোকা ঢুকে পচে যায়, ফল ঝরে পড়ে।', sign: 'ফলে ছোট ছিদ্র, ভেতরে সাদা কীড়া, ফল নরম হয়ে পচা।', fix: ['ঝরা ও পচা ফল রোজ তুলে মাটিতে গর্ত করে পুঁতে ফেলুন', 'ফেরোমন ফাঁদ লাগান (কৃষি অফিস বা বীজের দোকানে পাবেন)', 'সম্ভব হলে ফল কাগজ বা ব্যাগে ঢেকে দিন', 'ফল ধরার সময় সেচ বন্ধ রাখবেন না'] },
+riceHarvest: { ic: '🌾', t: 'পাকা ধান কাটা-মাড়াই ও বৃষ্টি', lv: 2, crop: 'বোরো, আমন, আউশ', risk: 'কাটা ধান ভিজে অঙ্কুরিত বা কালো হয়ে দাম ও ফলন দুটোই কমে।', sign: 'ধানের ৮০% দানা পাকা, মেঘলা আকাশ।', fix: ['৮০% দানা পাকলে দেরি না করে কাটুন', 'কাটা ধান রাতে খোলা মাঠে ফেলে রাখবেন না, ঢেকে বা মাড়াই করে নিন', 'মাড়াইয়ের পর ভালো রোদে শুকিয়ে সংরক্ষণ করুন'] },
+heatAnimal: { ic: '🐔', t: 'গরমে পশু-পাখির কষ্ট', lv: 1, crop: 'হাঁস-মুরগি, গরু, ছাগল', risk: 'ডিম ও দুধ কমে যায়, মুরগি মরতে পারে।', sign: 'মুখ হাঁ করে হাঁপানো, পাখা ঝুলে থাকা, বেশি পানি খাওয়া, খাবারে অরুচি।', fix: ['ছায়া ও বাতাস চলাচলের ব্যবস্থা করুন, চালে খড় বা পানি দিন', 'সব সময় পরিষ্কার ঠান্ডা পানি রাখুন', 'ভোর ও সন্ধ্যায় বেশি খাবার দিন, দুপুরে কম', 'ঘন করে রাখবেন না, জায়গা বাড়ান'] },
+flashFlood: { ic: '🌊', t: 'আগাম বন্যা ও পাহাড়ি ঢল', lv: 2, crop: 'বোরো ধান (হাওর ও উত্তর-পূর্ব)', risk: 'কাটার আগেই ধান ডুবে যেতে পারে, বাড়ি ও গবাদিপশু বিপদে পড়ে।', sign: 'উজানে টানা ভারী বৃষ্টি, নদীর পানি দ্রুত বাড়া, স্থানীয় সতর্কতা সংকেত।', fix: ['স্থানীয় বন্যার সতর্কতা ও আবহাওয়ার খবর শুনুন', '৮০% পাকলে দ্রুত কেটে উঁচু জায়গায় রাখুন, সবাই মিলে কাটুন', 'বীজ, সার ও পশুকে নিরাপদ উঁচু স্থানে সরান', 'বাঁধের অবস্থা দেখে ক্ষতি হলে স্থানীয় প্রশাসনকে জানান'] },
+fishOxy: { ic: '🐟', t: 'পুকুরে অক্সিজেন কমে মাছ ভেসে ওঠা', lv: 1, crop: 'পুকুরের মাছ', risk: 'গরম ও মেঘলা দিনে অক্সিজেন কমে মাছ মরে যেতে পারে।', sign: 'ভোরে মাছ ভেসে মুখ হাঁ করা, পানির রঙ অতি গাঢ় সবুজ বা দুর্গন্ধ।', fix: ['ভোরে ঢেউ তুলুন বা নতুন পানি দিন', 'খাবার ও সার কমিয়ে দিন, মেঘলা দিনে একদম কম', 'পানির রঙ অতি গাঢ় হলে আংশিক পানি বদলান', 'ঘন মজুদ থাকলে কিছু মাছ তুলে ফেলুন'] },
+waterlog: { ic: '☔', t: 'বর্ষার জলাবদ্ধতা ও চারা পচা', lv: 2, crop: 'সবজি, পাট, আমনের বীজতলা', risk: 'গোড়া পচে গাছ ঢলে পড়ে, সবজির বেড ডুবে নষ্ট হয়।', sign: 'পানি জমে থাকা, গোড়া নরম ও কালচে, গাছ হঠাৎ ঢলে পড়া।', fix: ['উঁচু বেড তৈরি করুন, জমির চারপাশে নালা কেটে রাখুন', 'আমনের বীজতলা উঁচু জায়গায় বা ভাসমান বেডে করুন', 'ঢলে পড়া গাছ তুলে ফেলুন, পাশের গাছে মাটি তুলে দিন', 'বৃষ্টির মাঝের রোদে দ্রুত আগাছা ও পানি পরিষ্কার করুন'] },
+animalRain: { ic: '🐄', t: 'বর্ষায় গবাদিপশুর রোগ', lv: 2, crop: 'গরু, মহিষ, ছাগল', risk: 'গলাফুলা, ক্ষুরারোগ, তড়কা ও কৃমি বাড়ে, বাছুর মরার ঝুঁকি থাকে।', sign: 'জ্বর, গলা বা মুখ ফোলা, মুখে ও পায়ের ফাঁকে ঘা, খাবারে অরুচি, ঝিমানো।', fix: ['প্রাণিসম্পদ অফিস থেকে সময়মতো টিকা দিয়ে রাখুন', 'ঘর শুকনো ও পরিষ্কার রাখুন, ভেজা কাদায় রাখবেন না', 'অসুস্থ পশু আলাদা করুন, সন্দেহ হলেই ডাক্তার ডাকুন', 'বর্ষার আগে কৃমিনাশক খাওয়ান (মাত্রা ডাক্তারের পরামর্শে)'] },
+juteCat: { ic: '🐛', t: 'পাটে বিছা পোকা', lv: 1, crop: 'পাট', risk: 'দলবেঁধে পাতা খেয়ে ফেলে, গাছ ন্যাড়া হয়ে ফলন কমে।', sign: 'পাতার নিচে ডিমের ঝাঁক, পাতা ঝাঁজরা বা কঙ্কালের মতো, লোমশ পোকা।', fix: ['ডিমের ঝাঁকসহ পাতা তুলে নষ্ট করুন', 'ছোট থাকতেই হাতে ধরে বা ঝেড়ে মেরে ফেলুন', 'ভোরে বা সন্ধ্যায় জমি ঘুরে দেখুন', 'ছড়িয়ে পড়লে কৃষি অফিসের পরামর্শে ওষুধ ব্যবহার করুন'] },
+floodPrep: { ic: '🌊', t: 'বন্যার আগাম প্রস্তুতি', lv: 1, crop: 'ধান, সবজি, গবাদিপশু, মাছ', risk: 'হঠাৎ পানি বাড়লে বীজ, সার, ফসল ও পশু ভেসে বা নষ্ট হতে পারে।', sign: 'নদীর পানি ধীরে বাড়া, ভারী বৃষ্টির পূর্বাভাস।', fix: ['বীজ, সার ও শুকনো খড় উঁচু নিরাপদ জায়গায় রাখুন', 'বন্যাপ্রবণ এলাকায় ভাসমান বীজতলা বা পানি-সহনশীল জাতের খোঁজ নিন', 'পুকুরে জাল বা বেড়া দিন, পাড় উঁচু করুন', 'পশুর জন্য উঁচু আশ্রয় ও কয়েকদিনের খাবার জমান'] },
+flood: { ic: '🌊', t: 'বন্যায় ডোবা আমন চারা', lv: 2, crop: 'রোপা আমন ধান', risk: 'ডুবে থাকা চারা পচে মরে যায়, কাদায় ঢাকা পাতা বাড়তে পারে না।', sign: 'পানি নামার পর পাতা কাদায় ঢাকা, চারা হলুদ বা ফাঁকা হয়ে যাওয়া।', fix: ['পানি নামলে পাতার কাদা পরিষ্কার পানিতে ধুয়ে দিন', 'মরে যাওয়া জায়গায় বয়স্ক চারা বা বাড়তি চারা দিয়ে ফাঁক পূরণ করুন', 'সামান্য ইউরিয়া উপরি প্রয়োগ করুন (কৃষি অফিস থেকে মাত্রা জেনে)', 'আগামী বছরের জন্য ব্রি ধান৫১ ও ৫২ (পানি-সহনশীল জাত) সম্পর্কে কৃষি অফিস থেকে জানুন'] },
+floodAnimal: { ic: '🐐', t: 'বন্যায় পশুর খাদ্য সংকট', lv: 2, crop: 'গরু, ছাগল, হাঁস-মুরগি', risk: 'খাবার ও আশ্রয়ের অভাবে দুর্বল হয়ে রোগে পড়ে, ডায়রিয়া ও নিউমোনিয়া হয়।', sign: 'দুর্বলতা, পাতলা পায়খানা, কাশি।', fix: ['উঁচু শুকনো আশ্রয় ও খড় মজুদ করে রাখুন', 'ভেজা বা পচা ঘাস-খড় খাওয়াবেন না', 'পরিষ্কার ফুটানো পানি দিন', 'পশুখাদ্য বা চিকিৎসার জন্য উপজেলা প্রাণিসম্পদ অফিসে যোগাযোগ করুন'] },
+fishFlood: { ic: '🐟', t: 'পুকুর উপচে মাছ ভেসে যাওয়া', lv: 1, crop: 'পুকুরের মাছ', risk: 'বন্যার পানিতে মাছ চলে যায়, পানি ঘোলা হয়ে রোগ বাড়ে।', sign: 'পুকুরের পাড় ডুবে যাওয়া, পানি ঘোলা।', fix: ['পুকুরের পাড় মাটি বা বস্তায় উঁচু করুন', 'জাল বা বাঁশের বেড়া দিয়ে ঘিরে রাখুন', 'পানি নামলে মৎস্য অফিসের পরামর্শে চুন দিন', 'ঘোলা পানিতে খাবার কমিয়ে দিন'] },
+stemBorer: { ic: '🐛', t: 'আমনে মাজরা ও পাতা মোড়ানো পোকা', lv: 1, crop: 'আমন ধান', risk: 'ডিগ মরে যায়, শীষ সাদা হয়, পাতা শুকিয়ে ফলন কমে।', sign: 'মরা ডিগ টান দিলে উঠে আসা, পাতা লম্বালম্বি ভাঁজ করা, ভেতরে পোকা।', fix: ['ডাল পুঁতে পাখি বসার ব্যবস্থা করুন', 'আলোর ফাঁদ ব্যবহার করুন', 'মরা ডিগ ও আক্রান্ত পাতা তুলে নষ্ট করুন', 'ইউরিয়া পরিমিত দিন, বেশি হলে পোকা বাড়ে; প্রয়োজনে কৃষি অফিসের পরামর্শ নিন'] },
+seedlingRot: { ic: '🌿', t: 'সবজির চারা পচা (ডাম্পিং অফ)', lv: 1, crop: 'বেগুন, টমেটো, মরিচ, কপির চারা', risk: 'বর্ষা বা ভেজা মাটিতে চারা গোড়া থেকে পচে মরে যায়।', sign: 'চারার গোড়া সরু ও কালচে, চারা লুটিয়ে পড়া।', fix: ['উঁচু বীজতলা করুন, পানি জমতে দেবেন না', 'বৃষ্টি থেকে বাঁচাতে পলিথিনের ছাউনি দিন', 'কৃষি অফিস থেকে ট্রাইকোডার্মা মেশানো জৈব সার সংগ্রহ করে ব্যবহার করুন', 'ঘন চারা পাতলা করে দিন'] },
+blb: { ic: '🌾', t: 'ধানের পাতা পোড়া ও ব্লাস্ট', lv: 1, crop: 'আমন ধান', risk: 'ঝড়-বৃষ্টি ও আর্দ্র আবহাওয়ায় পাতা শুকিয়ে ফলন কমে।', sign: 'পাতার আগা থেকে হলুদ-সাদা হয়ে শুকানো, চোখের মতো দাগ।', fix: ['ইউরিয়া কমিয়ে সুষম সার (পটাশসহ) দিন', 'জমিতে পানি জমে থাকতে দেবেন না, পানি বদলান', 'ঝড়ের পরে জমি দেখুন, আক্রান্ত জমির কাছে সতর্ক থাকুন', 'ছবি তুলে রোগ শনাক্ত করুন, কৃষি অফিসে পরামর্শ নিন'] },
+bph: { ic: '🦗', t: 'আমনে বাদামি গাছফড়িং', lv: 2, crop: 'আমন ধান', risk: 'গাছের গোড়া থেকে রস চুষে গোল গোল হয়ে ধান গাছ শুকিয়ে যায় (হপার বার্ন)।', sign: 'গোড়ায় বাদামি ছোট ফড়িংয়ের ঝাঁক, গাছ গোল দাগে হলুদ-বাদামি হয়ে মরে যাওয়া।', fix: ['ইউরিয়া বেশি দেবেন না, ঘন রোপণ এড়ান', 'রোপণের সময় ৮-১০ সারি পর পর বাতাস চলাচলের ফাঁক রাখুন', 'সম্ভব হলে কয়েকদিন জমির পানি শুকিয়ে রাখুন', 'আক্রমণ দেখলে সাথে সাথে কৃষি অফিসে জানান, গোড়া লক্ষ্য করে অনুমোদিত ওষুধ ব্যবহার করুন'] },
+lowPress: { ic: '🌪️', t: 'নিম্নচাপ ও ধান শুয়ে পড়া', lv: 1, crop: 'আমন ধান, সবজি', risk: 'টানা বৃষ্টি ও বাতাসে ধান শুয়ে যায়, মাচা ভাঙে।', sign: 'পূর্বাভাসে নিম্নচাপ, দমকা বাতাস ও টানা বৃষ্টি।', fix: ['পাকার কাছাকাছি ধান বৃষ্টির আগে কেটে নিন', 'জমির পানি নিষ্কাশন ঠিক রাখুন', 'মাচা ও খুঁটি শক্ত করুন', 'ঝড়ের পর শুয়ে পড়া গাছ তুলে বেঁধে দিন'] },
+cucurbit: { ic: '🥒', t: 'মাচার সবজিতে ডাউনি মিলডিউ ও মাছি পোকা', lv: 1, crop: 'ঝিঙা, শসা, করলা, লাউ', risk: 'পাতা হলুদ হয়ে শুকায়, ফলে মাছি ঢুকে নষ্ট হয়।', sign: 'পাতার উল্টো পিঠে ধূসর গুঁড়া, ওপরে হলুদ দাগ; ফলে ছিদ্র ও কীড়া।', fix: ['মাচায় বাতাস চলাচল রাখুন, ঘন লতা ছেঁটে দিন', 'আক্রান্ত পাতা ও পচা ফল সরিয়ে ফেলুন', 'ফেরোমন ফাঁদ ও ফল ব্যাগে ঢেকে দিন', 'রোগ ছড়ালে কৃষি অফিসের পরামর্শ নিন'] },
+gundhi: { ic: '🪲', t: 'আমনে গন্ধী পোকা ও শীষ কাটা লেদা', lv: 1, crop: 'আমন ধান (দুধ আসার সময়)', risk: 'দানা ভরার সময় রস চুষে ধান চিটা করে বা শীষ কেটে ফেলে।', sign: 'ধানক্ষেতে উৎকট গন্ধ, শীষে বাদামি দাগ, কাটা শীষ।', fix: ['সকালে জাল দিয়ে গন্ধী পোকা ধরে নষ্ট করুন', 'জমি আগাছামুক্ত রাখুন, আলোর ফাঁদ দিন', 'আক্রমণ বেশি হলে কৃষি অফিসের পরামর্শে ব্যবস্থা নিন'] },
+cyclone: { ic: '🌀', t: 'ঘূর্ণিঝড় ও লঘুচাপ', lv: 2, crop: 'পাকা আমন, উপকূলের ফসল-পশু-মাছ', risk: 'ঝড় ও জোয়ারে ফসল ডোবে, ঘর, গাছ ও পুকুর ক্ষতিগ্রস্ত হয়।', sign: 'আবহাওয়া অধিদপ্তরের ঘূর্ণিঝড় বা লঘুচাপের সংকেত।', fix: ['সংকেত শুনলে আশ্রয়কেন্দ্রে যাওয়ার প্রস্তুতি নিন', '৮০% পাকলে ধান দ্রুত কেটে উঁচুতে রাখুন', 'বীজ ও কাগজপত্র পলিথিনে মুড়ে নিরাপদে রাখুন', 'পশু ও হাঁস-মুরগি নিরাপদ স্থানে সরান, পুকুরে জাল দিন'] },
+cutworm: { ic: '🐛', t: 'কাটুই পোকা', lv: 1, crop: 'আলু, গম, সবজি, ডাল', risk: 'রাতে মাটির কাছে চারা কেটে ফেলে, জমি ফাঁকা হয়ে যায়।', sign: 'ভোরে কাটা চারা, গোড়ার কাছে মাটিতে কুণ্ডলী পাকানো মোটা কীড়া।', fix: ['ভোরে কাটা চারার আশপাশের মাটি খুঁড়ে কীড়া ধরে মারুন', 'জমি আগে গভীর চাষ দিয়ে রোদে রাখুন, আগাছা সরান', 'ডাল পুঁতে পাখি বসান', 'ফাঁকা জায়গায় নতুন চারা লাগান; বেশি হলে কৃষি অফিসে জানান'] },
+seedTreat: { ic: '🌾', t: 'বীজ বাছাই ও সময়মতো বপন', lv: 0, crop: 'গম, সরিষা, আলু, ধান', risk: 'রোগযুক্ত বা দুর্বল বীজে চারা ও ফলন দুটোই কমে যায়।', sign: 'বীজ ফাটা, ছোট, ছত্রাকের দাগ।', fix: ['বপনের আগে বীজ বেছে ভালো বীজ রাখুন', 'ধানের বীজ লবণ-পানিতে ভাসিয়ে হালকা বীজ বাদ দিন', 'কৃষি অফিস থেকে রোগমুক্ত প্রত্যয়িত বীজ নিন', 'গম ১৫ নভেম্বর থেকে ১৫ ডিসেম্বরের মধ্যে বপন করুন'] }
+};
+const MALERT = [[AL.late, AL.boroCold, AL.aphid, AL.coldAnimal], [AL.wheatRust, AL.harvestRain, AL.mango, AL.fishEUS], [AL.boroBlast, AL.storm, AL.redMite], [AL.heatT, AL.riceHarvest, AL.fruitFly, AL.heatAnimal], [AL.flashFlood, AL.fishOxy, AL.storm, AL.fruitFly], [AL.waterlog, AL.animalRain, AL.juteCat, AL.floodPrep], [AL.flood, AL.waterlog, AL.floodAnimal, AL.fishFlood], [AL.stemBorer, AL.seedlingRot, AL.blb], [AL.bph, AL.lowPress, AL.cucurbit, AL.blb], [AL.gundhi, AL.cyclone, AL.seedlingRot, AL.bph], [AL.cutworm, AL.cyclone, AL.late, AL.seedTreat], [AL.boroCold, AL.late, AL.fishEUS, AL.coldAnimal]];
+let AM = null;
+const SBTN = '<button class="say sm" data-a="say" aria-label="শুনুন" style="float:right"></button>';
+const alCard = (a, open) => `<details class="alc l${a.lv}"${open ? ' open' : ''}><summary><span class="ali">${a.ic}</span><span><b>${a.t}</b> <span class="lvb l${a.lv}">${LV[a.lv]}</span><br><small class="mut">${a.crop}</small></span></summary><div class="alb">${SBTN}<h4>কী হতে পারে</h4><p>${a.risk}</p><h4>কীভাবে বুঝবেন</h4><p>${a.sign}</p><h4>কী করলে সমাধান</h4><ul>${a.fix.map(x => `<li>${x}</li>`).join('')}</ul></div></details>`;
+function malCard() {
+  const m = new Date().getMonth(), L = MALERT[m] || [];
+  return `<div class="card mal"><button class="say sm" data-a="say" aria-label="শুনুন" style="float:right"></button><h3>⚠️ ${MONTHS[m][0]} মাসে সতর্ক থাকুন</h3><div class="chips">${L.map(a => `<a class="chip" href="#alerts" style="text-decoration:none">${a.ic} ${a.t}</a>`).join('')}</div><p style="margin:0 0 10px">${L.filter(a => a.lv === 2).length ? 'এ মাসে ' + bn(L.filter(a => a.lv === 2).length) + 'টি জরুরি বিষয়ে বিশেষ সতর্ক থাকুন। ' : ''}কোন ফসলে কী হতে পারে, কীভাবে বুঝবেন ও কী করলে সমাধান, সব বিস্তারিত আছে।</p><a class="btn" href="#alerts">বিস্তারিত দেখুন →</a></div>`;
+}
+function alerts() {
+  const cur = new Date().getMonth(), mo = AM == null ? cur : AM, L = MALERT[mo] || [];
+  $('app').innerHTML = `<section class="gh" style="background:linear-gradient(135deg,#8a3b00,#d9822b)"><div class="m">মাসিক কৃষি সতর্কতা${mo === cur ? ' • এই মাস' : ''}</div><h1>⚠️ ${MONTHS[mo][0]} মাসে সতর্ক থাকুন</h1><p>কোন ফসলে কী হতে পারে, কীভাবে বুঝবেন এবং কী করলে সমাধান।</p></section><div class="chips">${MONTHS.map((x, i) => `<button class="chip ${i === mo ? 'on' : ''}" data-a="amo" data-v="${i}">${x[0]}${i === cur ? ' •' : ''}</button>`).join('')}</div>${L.map((a, i) => alCard(a, i === 0)).join('')}<p class="mut">এগুলো সাধারণ নির্দেশিকা। ওষুধের নাম ও মাত্রার জন্য উপজেলা কৃষি অফিস বা ১৬১২৩-এ যোগাযোগ করুন।</p>`;
+}
+A.amo = v => { AM = +v; alerts(); };
+
+/* ---------- আবহাওয়া অনুযায়ী কৃষি সতর্কতা ও করণীয় ---------- */
+function wxAlerts(j) {
+  const d = j.daily, c = j.current, N = (a, f = 0, t = 3) => (a || []).slice(f, t).filter(x => x != null), mx = a => a.length ? Math.max(...a) : -99, mn = a => a.length ? Math.min(...a) : 99;
+  const pop3 = mx(N(d.precipitation_probability_max)), pop7 = mx(N(d.precipitation_probability_max, 0, 7)), ps = N(d.precipitation_sum), sum3 = ps.reduce((a, b) => a + b, 0), hasSum = ps.length > 0;
+  const tmax = mx(N(d.temperature_2m_max)), tmin = mn(N(d.temperature_2m_min)), gust = mx(N(d.wind_gusts_10m_max).concat([c.wind_speed_10m || 0])), codes = N(d.weather_code), hum = c.relative_humidity_2m || 0;
+  const heavy = hasSum ? (sum3 >= 30 || mx(ps) >= 20) : pop3 >= 85, thunder = codes.some(x => x >= 95), fog = codes.some(x => x === 45 || x === 48) || (hum >= 92 && tmin <= 18);
+  const out = [], T = n => bn(Math.round(n));
+  if (heavy || pop3 >= 60) out.push({ ic: '🌧️', lv: heavy || thunder ? 2 : 1, t: heavy ? 'ভারী বৃষ্টি ও জলাবদ্ধতার ঝুঁকি' : 'বৃষ্টির সম্ভাবনা বেশি', when: `আগামী ৩ দিনে বৃষ্টির সম্ভাবনা ${bn(pop3)}%` + (hasSum ? `, মোট প্রায় ${T(sum3)} মিমি` : ''), tags: ['ধান', 'আলু', 'টমেটো', 'বেগুন', 'মরিচ', 'লাউ', 'সরিষা', 'মসুর', 'গম', 'শসা', 'ঝিঙা', 'চিচিঙ্গা'],
+    risks: [['ধান', 'পাকা ধান ভিজে ঝরে বা শুয়ে পড়ে, দানা অঙ্কুরিত হয়; নতুন রোপা চারা ডুবে মরে; ব্লাস্ট ও পাতা পোড়া বাড়ে'], ['সবজি (বেগুন, টমেটো, মরিচ, লাউ)', 'জলাবদ্ধতায় গোড়া পচে ঢলে পড়ে, ফুল-ফল ঝরে, মাটি ধুয়ে শিকড় বেরিয়ে যায়'], ['আলু ও টমেটো', 'ভেজা আবহাওয়ায় নাবী ধসা দ্রুত ছড়ায়'], ['সরিষা, মসুর, গম', 'পাকা ফসল ভিজলে দানা কালো হয় ও অঙ্কুর গজায়'], ['পশু, হাঁস-মুরগি, মাছ', 'ভেজা ঘরে রোগ হয়; পুকুর উপচে মাছ ভেসে যেতে পারে']],
+    fix: ['জমির চারপাশে নালা কেটে পানি বের করে দিন, বৃষ্টির আগে ও পরে নালা পরিষ্কার রাখুন', 'সার ও স্প্রে ২-৩ দিন পিছিয়ে দিন, নইলে ধুয়ে নষ্ট হবে', 'পাকা ধান, সরিষা, মসুর বৃষ্টির আগে কেটে ঢেকে উঁচু শুকনো জায়গায় রাখুন', 'সবজির গোড়ায় মাটি তুলে দিন, মাচা ও খুঁটি শক্ত করে বাঁধুন', 'বৃষ্টি থামলে আক্রান্ত পাতা ও গাছ তুলে নষ্ট করুন; রোগ ছড়ালে কৃষি অফিসের পরামর্শ নিন', 'পুকুরের পাড় উঁচু করে জাল দিয়ে ঘিরুন, গবাদিপশু শুকনো উঁচু জায়গায় রাখুন'] });
+  if (thunder || gust >= 45) out.push({ ic: '⛈️', lv: 2, t: thunder ? 'বজ্রসহ বৃষ্টি ও ঝড়ের সতর্কতা' : 'ঝোড়ো হাওয়ার সতর্কতা', when: `আগামী ৩ দিনে দমকা হাওয়া প্রায় ${T(gust)} কিমি/ঘণ্টা পর্যন্ত`, tags: ['ধান', 'ভুট্টা', 'কলা', 'পেঁপে', 'বেগুন', 'টমেটো', 'শসা', 'লাউ', 'ঝিঙা', 'চিচিঙ্গা', 'শিম'],
+    risks: [['পাকা ধান, ভুট্টা', 'গাছ হেলে পড়ে, দানা ঝরে'], ['কলা, পেঁপে, মাচার সবজি', 'গাছ ভেঙে যায়, মাচা পড়ে ফুল-ফল ঝরে'], ['কৃষক ও পশু', 'খোলা মাঠে বজ্রপাতের ঝুঁকি']],
+    fix: ['বজ্রপাতের সময় খোলা মাঠে বা গাছের নিচে থাকবেন না, ঘরে যান', 'কলা ও পেঁপে গাছে ঠেকনা দিন, মাচা শক্ত করুন', 'পাকা ফসল ঝড়ের আগে কেটে নিন', 'ঝড়ের সময় স্প্রে বা সেচের কাজ করবেন না', 'ঝড়ের পর ভাঙা ডাল ছেঁটে দিন, পড়ে যাওয়া গাছ তুলে ঠেকনা দিন'] });
+  if (tmin <= 12) out.push({ ic: '❄️', lv: tmin <= 8 ? 2 : 1, t: tmin <= 8 ? 'তীব্র শীতের সতর্কতা' : 'ঠান্ডা বাড়ছে', when: `আগামী ৩ দিনে সর্বনিম্ন তাপমাত্রা প্রায় ${T(tmin)}°`, tags: ['বোরো', 'টমেটো', 'বেগুন', 'মরিচ', 'শসা', 'আলু', 'সরিষা', 'ফুলকপি', 'বাঁধাকপি'],
+    risks: [['বোরো বীজতলা', 'চারা হলুদ বা বাদামি হয়ে মরে, বৃদ্ধি থেমে যায়'], ['টমেটো, বেগুন, মরিচ, শসার চারা', 'শীতে ঝলসে যায়, ফুল ঝরে, ফল ধরে না'], ['আলু ও টমেটো', 'কুয়াশা-মেঘলায় নাবী ধসা ছড়ায়'], ['সরিষা ও শীতের সবজি', 'জাব পোকা বাড়ে'], ['গবাদিপশু, হাঁস-মুরগি, বাছুর, ছানা', 'সর্দি-কাশি, নিউমোনিয়া; ছানা ও বাছুর মরার ঝুঁকি']],
+    fix: ['বীজতলা সন্ধ্যায় স্বচ্ছ পলিথিন বা খড়ে ঢেকে সকালে রোদ উঠলে খুলে দিন; সন্ধ্যায় ৩-৫ সেমি পানি ধরে রাখুন', 'সবজির চারা খড়, কাপড় বা পলিথিনে রাতে ঢাকুন, সকালে খুলুন', 'ঠান্ডার সময় বাড়তি ইউরিয়া দেবেন না', 'মেঘলা-কুয়াশা ৩ দিনের বেশি থাকলে আলু-টমেটোর ধসা প্রতিরোধে কৃষি অফিসের পরামর্শ নিন', 'গবাদিপশু ও হাঁস-মুরগির ঘর চট বা পলিথিনে ঘিরুন (বাতাস চলাচলের ফাঁক রেখে), মেঝেতে খড় বিছান, ছানা-বাছুরকে রাতে গরম রাখুন'] });
+  if (tmax >= 35) out.push({ ic: '🌡️', lv: tmax >= 38 ? 2 : 1, t: tmax >= 38 ? 'তাপপ্রবাহের সতর্কতা' : 'গরম ও শুকনো আবহাওয়ার ঝুঁকি', when: `আগামী ৩ দিনে সর্বোচ্চ তাপমাত্রা প্রায় ${T(tmax)}°`, tags: ['টমেটো', 'বেগুন', 'মরিচ', 'ঢেঁড়স', 'শসা', 'লাউ', 'ঝিঙা', 'চিচিঙ্গা', 'পেঁপে', 'ধান', 'কলা', 'লেবু'],
+    risks: [['সবজি (টমেটো, বেগুন, মরিচ, ঢেঁড়স)', 'ফুল ও ছোট ফল ঝরে, ফল ফেটে যায়, লাল মাকড় বাড়ে'], ['ধান (ফুল আসার সময়)', 'চিটা বাড়ে, ফলন কমে'], ['ফলের গাছ (আম, কলা, লেবু, পেঁপে)', 'ছোট ফল ঝরে, কচি চারা শুকিয়ে যায়'], ['পশু, হাঁস-মুরগি, মাছ', 'ডিম-দুধ কমে, মুরগি মরে; পুকুরে অক্সিজেন কমে মাছ ভেসে ওঠে']],
+    fix: ['সকাল ও সন্ধ্যায় সেচ দিন, দুপুরে সেচ বা স্প্রে করবেন না', 'গোড়ায় খড় বা কচুরিপানার মালচিং দিন, মাটির রস ধরে রাখুন', 'কচি চারা ছায়াজাল বা খড়ের ছাউনিতে ঢাকুন', 'সবজি সকালে তুলুন, রোদে ফেলে রাখবেন না', 'পশু-পাখিকে ছায়া ও পরিষ্কার ঠান্ডা পানি দিন; মুরগির ঘরে বাতাস চলাচল বাড়ান', 'পুকুরে ভোরে ঢেউ তুলুন বা নতুন পানি দিন, গরমে খাবার কমান'] });
+  if (fog) out.push({ ic: '🌫️', lv: 1, t: 'কুয়াশা ও আর্দ্র আবহাওয়ায় রোগের ঝুঁকি', when: 'আগামী ৩ দিনে কুয়াশা বা খুব আর্দ্র আবহাওয়া', tags: ['আলু', 'টমেটো', 'সরিষা', 'গম', 'ফুলকপি', 'বাঁধাকপি', 'পেঁয়াজ'],
+    risks: [['আলু ও টমেটো', 'নাবী ধসায় পাতা-কাণ্ড পচে যায়'], ['সরিষা', 'আলটারনারিয়া ব্লাইট ও জাব পোকা বাড়ে'], ['গম', 'পাতার মরিচা রোগের ঝুঁকি'], ['কপি ও পেঁয়াজ', 'পাতায় ছত্রাকের দাগ, পচা']],
+    fix: ['শিশির শুকালে সকালে জমি ঘুরে দেখুন, আক্রান্ত পাতা তুলে নষ্ট করুন', 'ঘন গাছ পাতলা করে বাতাস চলাচল বাড়ান', 'সেচ সকালে দিন, জমিতে পানি জমতে দেবেন না', 'প্রতিরোধমূলক ওষুধ দিতে কৃষি অফিসের পরামর্শ নিন, লক্ষণ দেখার আগেই'] });
+  if (hum >= 85 && tmax >= 28 && pop3 >= 40 && !heavy) out.push({ ic: '🦠', lv: 1, t: 'রোগ-পোকার ঝুঁকি বেড়েছে', when: `আর্দ্রতা ${bn(hum)}% ও উষ্ণ আবহাওয়া`, tags: ['ধান', 'বেগুন', 'টমেটো', 'মরিচ'],
+    risks: [['ধান', 'ব্লাস্ট, পাতা পোড়া, মাজরা ও পাতা মোড়ানো পোকা'], ['বেগুন, টমেটো, মরিচ', 'ছত্রাক রোগ, ঢলে পড়া, ফল ছিদ্রকারী পোকা']],
+    fix: ['ইউরিয়া একবারে বেশি দেবেন না, সুষম সার দিন', 'জমি প্রতিদিন ঘুরে দেখুন, লক্ষণ বুঝলেই ছবি তুলে "রোগ শনাক্ত" দেখুন', 'ডাল পুঁতে পাখি বসান, আলোর ফাঁদ ব্যবহার করুন', 'আক্রান্ত অংশ সরিয়ে ফেলুন, কৃষি অফিসের পরামর্শে ব্যবস্থা নিন'] });
+  if (gust >= 40 && gust < 45 && !thunder) out.push({ ic: '💨', lv: 1, t: 'জোরালো বাতাস', when: `দমকা হাওয়া প্রায় ${T(gust)} কিমি/ঘণ্টা`, tags: ['কলা', 'ভুট্টা', 'পেঁপে', 'শসা', 'লাউ', 'ঝিঙা', 'চিচিঙ্গা', 'শিম'],
+    risks: [['কলা, পেঁপে, ভুট্টা', 'গাছ হেলে বা ভেঙে পড়ে'], ['মাচার সবজি', 'মাচা ও লতা ছিঁড়ে যায়, ফল ঝরে']], fix: ['কলা ও পেঁপে গাছে ঠেকনা দিন', 'মাচা ও খুঁটি শক্ত করে বাঁধুন', 'বাতাসের দিনে স্প্রে করবেন না, ওষুধ উড়ে নষ্ট হয়'] });
+  if (pop7 < 25 && tmax < 35 && tmax >= 31 && hasSum) out.push({ ic: '🏜️', lv: 1, t: 'শুকনো আবহাওয়া: সেচের পরিকল্পনা', when: 'আগামী ৭ দিনে বৃষ্টির সম্ভাবনা কম', tags: ['ধান', 'আলু', 'টমেটো', 'বেগুন', 'পেঁয়াজ', 'সরিষা', 'গম'],
+    risks: [['সব ফসল', 'মাটির রস শুকিয়ে গাছ ঝিমিয়ে পড়ে, ফুল-ফল ঝরে'], ['ধান', 'জমিতে পানির টানে ফলন কমে']], fix: ['সকাল বা সন্ধ্যায় সেচ দিন, ফসলের নাজুক অবস্থায় (ফুল, দানা) সেচ বাদ দেবেন না', 'আগাছা পরিষ্কার করুন, আগাছা পানি টানে', 'খড় দিয়ে মালচিং করে পানি বাঁচান', 'পানির উৎস কম থাকলে সেচ ভাগ করে নিন'] });
+  if (!out.length) out.push({ ic: '✅', lv: 0, t: 'মাঠের কাজের ভালো সুযোগ', when: 'আগামী ৩ দিনে বড় কোনো ঝুঁকি নেই', tags: [], risks: [], fix: ['সার, সেচ, আগাছা পরিষ্কার, স্প্রে ও তোলা-কাটার কাজ গুছিয়ে নিন', 'ফসলের গোড়া ও পাতা ঘুরে দেখুন, রোগ-পোকা থাকলে আগেই ধরুন', 'পরের দিনগুলোর আবহাওয়া জানতে মাঝে মাঝে এই পাতা দেখুন'] });
+  return out.sort((a, b) => b.lv - a.lv);
+}
+const WLV = ['সুখবর', 'সতর্ক', 'জরুরি'];
+const wxCard = (a, open, mine) => { const my = [...new Set(mine.filter(c => (a.tags || []).some(t => c.includes(t))))]; return `<details class="alc l${a.lv}"${open ? ' open' : ''}><summary><span class="ali">${a.ic}</span><span><b>${a.t}</b> <span class="lvb l${a.lv}">${WLV[a.lv]}</span><br><small class="mut">${a.when}</small></span></summary><div class="alb">${SBTN}${a.risks.length ? `<h4>কোন ফসলে কী হতে পারে</h4><ul>${a.risks.map(([c, x]) => `<li><b>${c}:</b> ${x}</li>`).join('')}</ul>` : ''}<h4>কী করলে সমাধান</h4><ul>${a.fix.map(x => `<li>${x}</li>`).join('')}</ul>${my.length ? `<div class="mine">📌 আপনার ফসল (${my.map(esc).join(', ')}) এই সতর্কতায় ঝুঁকিতে আছে</div>` : ''}</div></details>`; };
+async function drawAlerts() {
+  const box = $('wx'); if (!box || !WX) return; let L = []; try { L = wxAlerts(WX); } catch { return; }
+  let mine = []; try { mine = (await getDocs(col('users', UID || 'local', 'crops'))).docs.map(x => x.data().crop || ''); } catch { }
+  const old = box.querySelector('#wal'); if (old) old.remove();
+  box.insertAdjacentHTML('beforeend', `<div id="wal"><h3 style="margin:18px 2px 8px">🌦️ কৃষি সতর্কতা ও করণীয় <span class="mut" style="font-weight:400;font-size:14px">(আবহাওয়া অনুযায়ী)</span></h3>${L.map((a, i) => wxCard(a, i === 0, mine)).join('')}<p class="mut">পূর্বাভাস বদলাতে পারে। আপনার এলাকার অবস্থা দেখে সিদ্ধান্ত নিন।</p></div>`);
+  if (!WSAY.includes('কৃষি সতর্কতা:')) WSAY += ' কৃষি সতর্কতা: ' + L.map(a => a.t + '। ' + a.fix.slice(0, 2).join('। ')).join('। ');
+}
 
 /* ---------- ফসল ভিত্তিক হিসাব: খরচ-আয় লিখে রাখুন, শেষে পুরো লাভ-ক্ষতি ---------- */
 const OUTC = ['বীজ/চারা', 'জমি তৈরি/চাষ', 'সার', 'কীটনাশক/ওষুধ', 'সেচ', 'শ্রমিক', 'ফসল তোলা/মাড়াই', 'পরিবহন', 'অন্যান্য খরচ'], INCC = ['ফসল বিক্রি', 'উপজাত বিক্রি (খড়, লতা ইত্যাদি)', 'অন্যান্য আয়'];
